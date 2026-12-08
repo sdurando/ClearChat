@@ -6,7 +6,6 @@ import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const rootFiles = ["package.json", "package-lock.json", "tsconfig.json", "tsconfig.app.json", "tsconfig.node.json", "atlas.html", "sidecar.html", "reader-preview.html", "manifest.config.ts", "vite.config.ts", "vitest.config.ts", "vitest.slow.config.ts", "eslint.config.js", "README.md", "ARCHITECTURE.md", "AI_WORKFLOWS.md", "PRODUCT_PRINCIPLES.md", "CHANGELOG.md", "CONTRIBUTING.md", "SECURITY.md", "skills/clearchat-summarize/SKILL.md", "skills/clearchat-summarize/SKILL.en.md", "skills/clearchat-summarize/agents/openai.yaml", "skills/clearchat-summarize/references/project-update.md", "skills/clearchat-summarize/references/doc-profiles.md", "skills/clearchat-summarize/references/doc-profiles.en.md", "skills/clearchat-summarize/scripts/md-audit.mjs", "skills/clearchat-interactive-page/SKILL.md", "skills/clearchat-interactive-page/SKILL.en.md", "skills/clearchat-interactive-page/references/visual-patterns.md", "skills/clearchat-interactive-page/references/interactive-blocks.md", "skills/clearchat-interactive-page/references/review-templates.md", "skills/clearchat-interactive-page/references/review-templates.en.md", "skills/clearchat-interactive-page/assets/review.html", "skills/clearchat-interactive-page/assets/product.html", "skills/clearchat-interactive-page/assets/components.css", "skills/clearchat-interactive-page/assets/components.js", "skills/clearchat-interactive-page/assets/component-preview.html", "skills/clearchat-interactive-page/assets/reading-fonts.css", "skills/clearchat-interactive-page/scripts/build-review.mjs", "LICENSE", ".gitignore", ".gitattributes", ".env.example"];
 const docs = ["README.md", "README.zh-CN.md", "GETTING_STARTED.md", "PRIVACY.md", "RELEASE_CHECKLIST.md", "FIRST_RELEASE_OVERVIEW.md", "CONTEXT.md", "THIRD_PARTY_NOTICES.md", "THIRD_PARTY_LICENSES.txt", "licenses/remark-math-MIT.txt", "examples/project-context-template.md", "NATIVE_HISTORY_IMPORT.md"];
-const englishDocs=["README.md","GETTING_STARTED.md","PRIVACY.md","RELEASE_CHECKLIST.md","FIRST_RELEASE_OVERVIEW.md","CONTEXT.md","ARCHITECTURE.md","AI_WORKFLOWS.md","PRODUCT_PRINCIPLES.md","CONTRIBUTING.md","CHANGELOG.md","examples/project-context-template.md"];
 async function walk(directory) {
   const result = [];
   for (const item of await readdir(path.join(root, directory), { withFileTypes: true })) {
@@ -18,7 +17,7 @@ async function walk(directory) {
 }
 
 export async function publicSourceFiles() {
-  return [...new Set([...rootFiles, "demo/index.html", "demo/main.tsx", "vite.demo.config.ts", ...docs.map(name => `docs/${name}`),...englishDocs.map(name=>`docs/en/${name}`), ...await walk("src"), ...await walk("scripts"), ...await walk(".github"), ...await walk("docs/images"), ...await walk("samples")])].sort();
+  return [...new Set([...rootFiles, "demo/index.html", "demo/main.tsx", "vite.demo.config.ts", ...docs.map(name => `docs/${name}`), ...await walk("src"), ...await walk("scripts"), ...await walk(".github"), ...await walk("docs/images"), ...await walk("samples")])].sort();
 }
 
 export async function verifyPublicSource({ checkGit = true } = {}) {

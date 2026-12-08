@@ -1,138 +1,125 @@
-# 更新记录
-
-**简体中文** · [English](docs/en/CHANGELOG.md)
+# Changelog
 
 ## ClearChat 0.2.0
 
-ClearChat 首次发布：更新工作台、侧栏和品牌图标，优化对话内搜索与项目版本分组。
+ClearChat’s first release refreshes the workbench, sidebar, and icons, and streamlines conversation search and project version grouping.
 
-## 继承功能记录
+## Earlier feature history
 
 ## 0.2.0
 
-### 2026-12-07 本地工作区、自由定制与离线交互网页
+### 2026-12-07 Local workspace, Custom Mode, and offline interactive pages
 
-- **侧边栏默认「自由定制」+ 分层 Skills 基底**：将整理栏默认模式升级为「自由定制」，支持直接输入多行自定义提示词（Enter 提交、Shift+Enter 换行）按需生成任意形态产物，同时保留「项目进展 / 交互网页 / 一起整理」及「产品全景 / 学习复习 / 排障诊断 / 操作手册」预设。整理与交互网页两套内置 Skill 完成「基础契约 vs 自由定制 / 预设模板」分层，为后续创意工坊打好扩展基础。
-- **产品全景离线交互网页（`product.html`）全面打磨**：
-  - 坐标轴与定位点名称直接标注在四象限 SVG 图内并带象限高亮，配合紧凑标签按钮联动详情卡；
-  - 架构图与四象限图去除浏览器默认 SVG 黑色焦点框，选中态视觉更清爽；
-  - 「用户如何使用」按是否有截图自适应切换图文分步视图或横向流程卡片；「路线调整」重构为干净的左右前后对比卡；移除低价值标星控件并修复切换视图时的横向抖动。
-- **学习复习交互网页（`review.html`）升级为双栏极简刷题工作室**：
-  - 左侧常驻 256px 导航、章节筛选与题号矩阵，右侧专注做题、笔记与学习路径，并保持跨视图零版面抖动；
-  - 大幅增强离线 MathML 公式渲染：支持 `\vert`/`\lvert`/`\rvert` 与成对定界符自动等高伸缩（修复高根号/分式旁绝对值与括号高度不一致问题）；
-  - 当题库足够且学习路径全部关联题目时自动跟踪刷题掌握度，隐藏多余的手工勾选框。
-- **本地工作区同步与在线交互体验馆**：本地工作区自动同步项目对话、Markdown 文档、交互网页与内置 Skills；GitHub Pages 升级为三标签在线交互体验馆（产品全景示例 / 学习刷题示例 / 扩展工作台 Demo）。
+- **Default "Custom Mode" + Layered Base Skills**: Upgraded the sidecar's default generation mode to **Custom Mode** with a multi-line prompt input (Enter to run, Shift+Enter for newline), while retaining presets (**Project Progress / Interactive Page / Both** and **Product Panorama / Study Review / Troubleshooting / Procedure**). Separated the built-in `clearchat-summarize` and `clearchat-interactive-page` Skills into a stable Base Contract plus pluggable templates/custom prompts—laying the foundation for a future Template & Skill Workshop.
+- **Refined Product Panorama interactive page (`product.html`)**:
+  - Rendered all four quadrant axis labels and positioned node titles directly on the SVG canvas with quadrant highlighting and compact chip selectors;
+  - Removed harsh browser SVG focus rings on clickable architecture and quadrant nodes;
+  - Made the User Journey section adaptive (image+text stepper when screenshots exist, horizontal flow cards when text-only), redesigned Route Pivots into clean before/after comparison cards, removed low-value starring buttons, and eliminated horizontal layout jitter across view switches.
+- **Minimalist Two-Column Study Studio (`review.html`)**:
+  - Persistent 256px sidebar with view tabs, chapter filter, and always-visible question matrix alongside a focused reading/drill column;
+  - Strengthened offline MathML math rendering with `\vert`/`\lvert`/`\rvert` support and symmetric delimiter pairing so tall radicals and fractions get evenly matched bars and parentheses;
+  - Auto-tracks Learning Path mastery from quiz progress whenever stages map to a full question bank.
+- **Local workspace sync & 3-Tab Live Showcase**: Automatically syncs chats, Markdown docs, interactive HTML pages, and built-in Skills to your local workspace; upgraded GitHub Pages into a 3-tab interactive showcase (Product Panorama / Study Studio / Extension Workbench).
 
 ## 0.1.8 — Alpha
 
-### 2026-11-30 更新
+### November 30, 2026 refresh
 
-- **Gemini 原文阅读**。移除旧记录里混入正文的重复提问和角色标题，保留原始对话及引用定位。
-- **Markdown 可随文件核对**。侧栏和工作台均可选择附引用编号、重点原话或所引对话片段。开发版默认附重点原话和确认记录。同一条用户确认的重复表述合并展示，保留原话和出处。
-- **项目文档更完整**。改进已定与待决状态、原始路线图和参考项目的保留。来源核对可查看相关原话，并区分用户确认、AI 建议与粘贴资料。
-- **侧栏保存与资料列表**。首版保存复用已保留的对话快照，减少历史读取，点击后立即显示保存状态。长文件名单行省略，保留全名提示和右侧操作。
+- **Gemini conversation reading.** Hide duplicate prompt text and stray speaker headings from older records while retaining the original messages and source locations.
+- **Reviewable Markdown exports.** Choose reference numbers, key quotes and confirmations, or cited conversation excerpts in both the sidebar and Workbench. Handoff defaults to key quotes and confirmations. Repeated statements of the same user decision share one entry with its quote and source.
+- **More complete project summaries.** Preserve confirmed decisions, unresolved choices, original roadmap tables, and reference projects. Source review shows relevant quotes and distinguishes user decisions, AI suggestions, and pasted material.
+- **Sidebar saving and files.** Saving a first document reuses its captured conversation and reads less project history. The sidebar shows saving status immediately. Long filenames are truncated on one line, with the full name available on hover and file actions kept visible.
 
-- **三种 Markdown 导出模式与侧栏对齐**：工作台与原生侧栏共享精简（Brief）、开发（Handoff）、审计（Audit）三种导出预设，支持一键复制 Markdown 或下载 `.md`；自动清理孤立引用、合并重复表格与拆段序号、收拢同源已定标注。
-- **原生侧边栏全面升级**：所有项目均支持「文档 / 资料 / 便利贴」三标签工作区；支持项目资料拖入、粘贴与自动收录本页 AI 输入区上传（扩展至常见 Office、压缩包与代码文件）；章节阅读新增章内小节大纲跳转、翻页进度与窄栏排版优化，并与工作台实时同步版本变更。
-- **多 AI 平台侧栏入口与同步稳定性**：为 ChatGPT、Claude、Gemini、DeepSeek、豆包、Kimi、通义千问分别适配侧栏唤起样式；重构工作台后台同步状态提示并修复长会话同步超时（`signal timed out`）。
-- **生成管线与内容质量优化**：过滤无关旁支与个人学习路线、修复确认回执复读与候选范围误标、放宽章节归类输出上限减少截断与误报打回，显著提升成稿完整度与章节均衡度。
+- **Three Markdown export modes across Workbench and Sidebar**: Shared **Brief**, **Handoff**, and **Audit** presets with one-click copy or `.md` download; automatically prunes orphan locators, merges split ordered lists, deduplicates overlapping tables, and hoists uniform decided badges.
+- **Upgraded native sidebar workspace**: Every project now provides **Document / Files / Sticky Notes** tabs; supports dropping, pasting, and auto-saving chat file uploads (including Office docs, archives, and code files); adds in-chapter outline navigation, reading progress, refined narrow-column typography, and real-time version sync with the Workbench.
+- **Platform-adaptive launchers and sync resilience**: Adapted sidebar trigger styling per AI platform (ChatGPT, Claude, Gemini, DeepSeek, Doubao, Kimi, Qwen), redesigned background sync status feedback, and fixed long-conversation sync timeouts (`signal timed out`).
+- **Higher-fidelity generation pipeline**: Filters off-topic and personal-career noise out of project specs, eliminates duplicate confirmation restatements and false scope prefixes, raises chapter-fit output budgets to cut truncations, and reduces false-positive repair retries.
 
 ## 0.1.7 — Alpha
 
-- 开始写作前可选精简定稿、开发规格或完整审计，生成后可复用知识点账本切换写作模式。
-- 改善知识点保真、补读、版本范围判定和确认回写，减少交接文档中的重复决定、已解决问题和低价值附录。
-- 总览集中处理待决问题，Wiki 核对支持更完整的表格与流程定位。
-- 更新工作台首页、历史记录和查找页面，移除账本中重复的章节归属修复入口。
+- Choose a concise wiki, development spec, or full audit before writing. Switch modes later using the existing knowledge ledger.
+- Improved source fidelity, targeted recovery, release scope, and decision updates. Handoff documents omit redundant decisions, resolved questions, and low-value appendices.
+- Resolve open questions from the overview. Wiki evidence review better locates entire tables and flows.
+- Refreshed the workspace home, history, and search pages, and removed the duplicate chapter-placement repair shortcut from the ledger.
 
 ## 0.1.6 — Alpha
 
-- 改进知识抽取复用、补读、分批预算和截断恢复，并在进度和诊断中保留失败与待核对信息。
-- 改进 Wiki 归组、段落和流程展示。确认过的检查项按问答范围绑定，保留版本和原始依据。
-- 改进工作台历史查找、原文高亮和证据定位，优化 Wiki、总览与预览的阅读体验。
-- 清理导出中的平台引用标记，保留可核实的外链和 ChatAtlas 来源定位。
+- Improved extraction reuse, targeted recovery, task budgets, and truncation handling, with failures and pending review shown in progress and diagnostics.
+- Improved Wiki grouping, prose flow, and process diagrams. Confirmed checks retain their release scope and source evidence.
+- Improved workbench history search, original-message highlighting, evidence navigation, and reading in Wiki, overview, and preview.
+- Cleaned platform reference tokens in exports while preserving verifiable external URLs and ChatAtlas source locators.
 
 ## 0.1.5 — Alpha
 
-- 项目总览与所选 Wiki 章节可合并导出为 Markdown，参考示例可随文档导出。
-- 改善依据核对、状态筛选和原文定位，支持直接查看表格出处。
-- 总览新增带原文出处的产品演进时间线。总览与知识点账本复用后台计算结果，缩短切换等待。
-- Wiki 补读按完整请求预算拆批，更新可复用成功结果，并标出仍未核对的来源。
+- Export the overview and selected Wiki chapters as one Markdown document, with optional reference examples.
+- Improved evidence review, status filters, and source navigation, including direct links to original tables.
+- The overview includes a source-linked product timeline. The overview and ledger share background computation to speed up switching.
+- Wiki recovery splits reads against the full request budget, reuses successful results, and flags sources still awaiting review.
 
 ## 0.1.4 — Early Preview
 
-- Chrome 和 Edge 共用一个安装包，README 提供直达下载和三步安装说明。
-- 项目总览和 Wiki 章节可以一次导出，参考示例按需导出为单独的 Markdown。
-- 改善项目文档的阶段、决定和证据标注，以及导出中的示例标题和原文定位。
-- 改善长对话的阅读、来源定位和导入处理，预览失败时提供恢复入口。
-- 侧栏可以直接阅读已关联项目的 Wiki，进入章节后收起搜索框，并可在工作区打开同一章。
-- 增量检查对照已保存的原文，减少重复同步和部分加载造成的误报。更新提醒可关闭，来源再有变化时重新显示。
-- 工作台「来源更新」卡片直接显示变化次数、对话和影响的章节，并提供「关闭」和「预览更新」按钮。侧栏阅读 Wiki 时，上一章和下一章固定在阅读区底部。
+- Chrome and Edge share one ZIP, with a direct download and three installation steps in the README.
+- Export the project overview and Wiki chapters together, with reference examples available as a separate Markdown file.
+- Clearer project stages, decisions, evidence, example titles and source links.
+- Improvements to long-conversation reading, source navigation and imports, plus recovery when a preview fails.
+- Read a linked project's Wiki in the sidebar. Search stays out of the chapter view, and the same chapter can open in the workspace.
+- Incremental checks compare saved source messages to reduce false alerts from repeat syncs and partially loaded chats. Dismiss an update notice until the source changes again.
+- The workspace Source updates card shows change counts, conversations, and affected chapters with visible Dismiss and Preview update buttons. Previous and Next stay at the bottom of the sidebar while reading a Wiki chapter.
 
 ## 0.1.3 — Early Preview
 
-- Wiki 检查阈值所对应的功能、人群和观察窗口，保留决定与建议的区别，逐句提示缺少来源的内容。
-- 旧稿导出可根据明确证据恢复原意。分析 CSV 在后台生成。
-- 已整理知识的侧栏插入沿用相关对话的排版，提供分割线和输入位置。
+- Wiki checks keep thresholds tied to their original feature, audience and observation window. Unsupported claims are flagged in place.
+- Exports can restore scope from unambiguous evidence in saved drafts. Analysis CSVs are generated in the background.
+- Side panel insertion for organized knowledge uses the same layout and input divider as related conversations.
 
 
 ## 0.1.2 — Early Preview
 
-### 2026-11-08 项目文档更可读，学习模式（测试中）
+### 2026-11-08 More readable project documents; learning mode (beta)
 
-- 项目文档：区分你自己的决定和 AI 的建议，你的回答关闭的问题标为已定；每个决定只写一次，被取代的方案移到「此前」。
-- 导出：开头说明文档状态和标记含义；关键决定和未决问题以表格列出；源码块按原样显示；表格行、列表和句末标记不再被拆散。
-- 多对话整理：标出来源对话名称，按平台时间排序，不同 AI 的提议分开记录；英文对话按英文句子和标点整理。
-- 工作台：项目按所选对话命名，可按需重读所选对话；读取只含文件的 DeepSeek 消息；回收站重新打开后保留清空按钮。
-- 侧栏：跟随 AI 网站的浅色／深色主题并随之切换；搜索摘要不再带出附件代码；项目来源和「添加对话」按 AI 分组。
-- 原文阅读：问题搜索需匹配每个词，问题本身包含关键词的优先，只在回答中匹配的显示所在句子；粘贴的表格或 Markdown 问题以纯文字显示。
-- 新增 Pocket Ledger 和 Focus Timer 两个公开样例（导出 Wiki、账本、运行记录和双语报告），见 `samples/`。
-- **学习模式（测试中）**：在整理类型中手动选择「学习（测试中）」，按章节编号整理知识卡片（1.1、1.2…），附练习、AI 批改、易错点和章末回忆题。「自动」在测试期只按项目整理；学习文档和导出会标注测试中。
+- Project documents tell your own decisions from the AI's suggestions, mark points your answer closed as decided, state each decision once and move replaced plans to "Earlier".
+- Exports open with the document status and what the marks mean, list key decisions and open questions as tables, show source code as written, and keep table rows, lists and marks intact.
+- Multi-conversation organizing names source conversations, orders them by platform time and keeps different AIs' proposals apart; English conversations keep English sentences and punctuation.
+- Workbench: a project is titled after its conversations, selected conversations can be reread on demand, DeepSeek messages that are only a file are read, and the empty-trash button stays when the bin is reopened.
+- Side panel: follows the AI site's light or dark theme as it changes; search excerpts leave out attachment markup; a project's sources and **Add conversations** are grouped by AI.
+- Reader: question search needs every word, ranks questions that say them first and shows the answer line for answer-only matches; pasted tables or Markdown questions read as plain text.
+- Two public samples, Pocket Ledger and Focus Timer (exported Wiki, ledger, run record and bilingual report), in `samples/`.
+- **Learning mode (beta)**: choose **Learning (beta)** as the document type to organize study conversations into numbered cards (1.1, 1.2 …) with exercises, AI reviews, mistakes and recall questions at each chapter's end. While in beta, **Auto** always organizes as a project, and learning documents and exports say they are in beta.
 
 ## 0.1.1 — Early Preview
 
-### 2026-10-23 Wiki 内容归属与阅读重点
+### 2026-10-21 multi-AI import and provider caching
 
-- 长章节调整按完整材料自动分批，共享长消息先做来源归属规划，再本地拼接与核对；短章保持原请求缓存身份，不重新启动初读或清空阅读缓存。预览显示处理片段、缓存复用和未写入正文的来源材料。
+- Maintainability: automatic recovery limits for writing and directory planning live in `src/ai/recovery-policy.ts` (values unchanged); fixed reading, writing, directory and cross-AI prompts have token budgets enforced by tests.
+- Model roles and concurrency: reading uses the economy model, directory planning and writing use the main model, and batches the main model already read are reused; concurrency adapts from 3 up to 6 per provider and halves on rate limits.
+- Settings: a smaller, fixed-height panel; main and economy models side by side with manual model IDs; one-tap analysis depth; saved connections can be switched or removed; usage history adds time ranges, per-model totals and cache reads, with developer views as secondary tabs.
+- Writing batches are calibrated by provider-reported tokens (frozen per run and saved with checkpoints; reading unchanged); writing requests get a local pre-send check and impossible requests are not sent; the organization CSV adds cached input tokens, estimate deviation (including by stage), pre-send blocks and the writing scale.
+- Fixed: rebuilding source inventories with scoped facts before writing could add an unassigned "Source detail" material, scheduled alone as the last batch and failing every retry with `wiki_owner_missing_or_unknown`. Writing now confirms a chapter for every material, including saved checkpoints: the outline's listing first, then the chapter of the note it extends, then shared original messages. No batch is sent without a chapter.
+- Organizing scope review: groups materials into needs review, references in the Wiki and excluded, shows original messages instead of generated notes, lets references be removed, and applies changes together. Uncertain now means unclear project ownership only. Removed materials are excluded before directory planning and stay excluded in later updates.
+- Cross-AI organization: mixed-platform sources tell the model which AI each passage came from, and the same question answered by different AIs is detected locally and written once as a comparison in the Wiki; after directory planning, every AI's answer to that question is placed in the same chapter and subtopic. Single-platform projects send unchanged requests.
+- File import detects official exports from ChatGPT, Claude, Gemini (Google Takeout JSON) and DeepSeek by content, plus Markdown/JSON transcripts from other AIs; the import guide gives steps per platform. Gemini exports have no conversation IDs, so prompts are grouped by 30-minute gaps. Webpage sync, the native sidebar, navigation and insertion remain ChatGPT-only.
+- Writing requests keep fixed instructions ahead of per-batch content for provider prompt caching. The first-party Anthropic API marks only recently repeated prefixes, the first-party OpenAI API receives a routing key, and provider-reported cached input tokens are recorded separately. Model-visible text and local cache identities are unchanged.
 
-- 调整提醒采用居中对齐的统一卡片，诊断按需展开；长章预算错误显示章节和输入估算，重新选择章节不会误触整份项目重新生成。
-- AI 调整默认推荐整理，补充要求改为选填；适配窄屏与深色模式。长章节自动分批保留每批预算保护，成功批次复用既有检查点和请求结果缓存；来源、模型或要求变化后重新验证。
+### 2026-10-20 local improvements
 
-- 多章整理允许完整小节归并和空章节合并，预览显示改名与合并去向，保留原版本和个人笔记引用。
-- 标题、分类和图示编辑分别保护；标题复核结合完整目录，保留复合主题需要具体归属理由。
-- 生成叙述统一为 AI／AI建议，重点优先完整结论、决策、边界和失败条件，Reader、预览与导出复用同一规则。
-- 新写作使用新规则，旧断点沿用原请求身份，保留已完成的初读与写作缓存。
+- Unified the sidebar into Search/Context. Expand saved contexts inline, retain task/source/snapshot/bulk flows and refresh collections after returning from a saved preview.
+- Consolidated empty highlights into one prompt and primary action: acquire missing text or mark saved questions. Maintenance lives in the heading menu.
+- Native recovery uses actual message IDs and order anchors. Partial capture preserves known message order instead of renumbering late messages to zero. Branch and live compatibility still need acceptance.
+- Overview, Wiki and matters share saved facts. Distinguish supplements/replacements and adoption/delivery; unrelated reports cannot close decisions. Context supports explicit task and acceptance requirements.
+- Developer tests offer quick regression, read-only project checks and a searchable manual plan, preserving old records. Local passes do not certify models.
+- Added complete Simplified Chinese/English maintained guides. The first release supports ChatGPT only; other AI-platform adapters are planned without committed platforms or dates.
 
-### 2026-10-21 多 AI 导入与服务商缓存
+### 2026-10-19 release preparation
 
-- 可维护性：正文写作与目录规划的自动恢复上限集中到 `src/ai/recovery-policy.ts`（数值不变）；阅读、写作、目录规划和跨 AI 写作的固定提示词设置 token 预算，超出时测试失败。
-- 模型分工与并发：初读走经济模型，目录规划和写作走主模型，已由主模型读过的批次直接复用；并发按服务商从 3 自适应提高到 6，遇到限流减半。
-- 设置：弹窗缩小并固定高度；主模型和经济模型并排可选，模型 ID 可手动填写；整理强度改为一键切换；新增已保存连接的切换和删除；使用记录新增时间范围、按模型统计和缓存读取，开发者视图降为次级标签。
-- 写作分批按服务商回报的实际 token 校准（每次整理固定、随断点保存，初读不变）；写作请求发送前做本地检查，无法成功的不发送；整理分析 CSV 新增缓存读取 token、估算偏差（含分阶段）、发送前拦截次数和写作校准值。
-- 修复：写作前用筛选后的项目事实重建原文细节清单时，可能新增一条没有章节的「来源补充」材料，被单独排到最后一批并在每次重试时以 `wiki_owner_missing_or_unknown` 失败。写作前现在为所有材料确认章节（含已保存的断点）：优先沿用目录、其次跟随所附着笔记的章节、再按共享原文归入，不再发送没有章节的批次。
-- 整理范围审查：按待你确认、作为参考写入 Wiki、已排除分组，显示原始消息而不是生成笔记；参考可以移出 Wiki，多项更改一起应用；「待确认」只表示归属不确定。移出的内容在目录规划前就被排除，选择在后续更新中保留。
-- 跨 AI 整理：多平台来源会告诉模型每段材料来自哪个 AI，并在本地识别同一问题在不同 AI 上的问答，Wiki 中写成一次对比，不再按 AI 重复；目录规划后会把同一问题的各 AI 回答固定到同一章同一小节。单一平台项目的请求不变。
-- 文件导入按内容识别 ChatGPT、Claude、Gemini（Google Takeout JSON）和 DeepSeek 的官方导出，以及其他 AI 的 Markdown／JSON 对话记录；导入教程按平台给出步骤。Gemini 导出没有对话编号，按 30 分钟间隔分段。网页同步、原生侧栏、定位和插入仍只支持 ChatGPT。
-- 写作请求把固定说明放在每批内容之前，供服务商提示词缓存复用；官方 Anthropic 地址仅对近期重复的前缀标记缓存，官方 OpenAI 地址附加路由键，并单独记录服务商回报的缓存读取 token。模型读到的文字和本地缓存身份不变。
+- Consolidated context presets, chapter and collection selection into one content panel; preview tools share one compact toolbar. Refinement candidates use a single reading surface, with explicit adoption and compact restore controls.
 
-### 2026-10-20 本地改进
+- Unified visible product name as **ChatAtlas**. Existing database, backup and message identifiers remain compatible.
+- Project context defaults to local reuse of saved overview, selected whole Wiki chapters and relevant records; task matching, preview and explicit chapter controls require no model.
+- Added optional **AI refinement** for quick questions and task handoffs, with candidate review, original-preview restoration, bounded requests, source-change protection and existing cache/usage reuse.
+- Wiki generation separates directory planning progress, runs independent planning windows within provider limits, deduplicates identical notes and recovers failed writing locally with bounded budgets.
+- Simplified sidebar highlights and secondary project features. Questions and new evolution analysis are marked experimental; saved history remains readable. Semantic controls live in advanced settings.
+- Updated current user/developer/privacy documentation. Historical notes, private examples and diagnostics stay local and outside the public source list.
+- Source packaging includes both HTML entry points, all required test fixtures, current guides and license; explicit public-file checks and verified archives support GitHub preparation.
+- Patched the transitive build dependency `source-map-js` from 1.2.1 to 1.2.2 for GHSA-68fv-2mgg-jv7q; runtime dependencies are unchanged.
 
-- 侧栏主入口合并为「查找／上下文」，收藏在上下文页按需展开；保留任务、来源、快照预览和批量组合，返回后刷新收藏。
-- 重点讨论空状态集中为提示和单个主要操作：没有正文先获取，已有问答再标记；维护操作收进标题菜单。
-- 原生定位使用真实消息 ID 和顺序锚点恢复未加载内容；局部采集保留已有消息顺序，避免晚段消息被重新编号到顶部。分支和现场兼容性仍需核对。
-- 总览、Wiki 和事项复用已保存事实，区分补充与替代、采纳与交付，收紧无关报告造成的错误关闭；上下文可补充明确的任务与验收要求。
-- 开发者测试提供快速回归、只读项目检查和可筛选的人工方案，保留旧记录；本地通过不代表真实模型达标。
-- 当前维护文档提供简体中文与英文两套。明确首版只支持 ChatGPT，后续计划适配其他 AI 平台，具体平台与时间未定。
-
-### 2026-10-19 发布准备
-
-- 上下文用途、章节与收藏选择集中到内容设置，预览共用紧凑工具栏；精炼候选单独阅读，采用与还原明确。
-- 统一产品显示名为 ChatAtlas，保持数据库、备份与消息标识兼容。
-- 项目上下文默认本地复用总览、完整 Wiki 章节与事项；任务匹配、预览和显式章节选择无需模型。
-- 增加可选 AI 精炼，支持快速提问与任务交接、候选核对、原稿还原、有界请求、来源变化保护及缓存／用量复用。
-- Wiki 区分目录规划进度，独立窗口遵守并发限制，去重相同笔记，按预算局部恢复失败写作。
-- 简化侧栏与次级功能，问答和新演进分析标为实验能力，历史可读；语义配置位于高级设置。
-- 更新当前使用、开发、隐私说明；历史笔记、私人示例和诊断留在本地，排除在公开源码清单外。
-- 源码打包包含两个 HTML 入口、必要测试夹具、指南与许可证，并提供公开文件检查和档案校验。
-- 构建依赖 `source-map-js` 从 1.2.1 更新至 1.2.2，处理 GHSA-68fv-2mgg-jv7q；运行时依赖未因此调整。
-
-公开前端使用 BYOK，无需共享后端。真实模型的耗时、费用和质量需独立测量，不能用自动化模拟结果代替。此记录不表示已发布 GitHub Release。
+The public frontend uses BYOK and does not require a shared backend. Real-model latency, cost and quality must be measured separately from automated simulated tests.

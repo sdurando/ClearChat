@@ -1,47 +1,43 @@
-# ClearChat 产品理念与设计准则
+# ClearChat product principles
 
-**简体中文** · [English](docs/en/PRODUCT_PRINCIPLES.md)
+Updated 2026-11-24. These principles describe product choices. Current code and maintained guides describe implementation.
 
-更新于 2026-11-24。这里说明产品取舍，具体实现以代码与当前使用文档为准。
+File import accepts official exports from ChatGPT, Claude, Gemini (Google Takeout JSON) and DeepSeek, plus Markdown/JSON transcripts from other AIs. Beta website adapters for Claude, Gemini, DeepSeek, Doubao, Kimi and Qianwen (including Qwen international) run automatically after browser website permission. They support the native sidebar, project association, loaded-message sync, source location and composer insertion. Website history import reads loaded titles and saves loaded bodies one at a time; it saves currently loaded messages, not guaranteed full history. ChatGPT retains its dedicated history inventory and body sync. The new adapters still need signed-in live-site acceptance; BYOK model providers are independent of conversation-source support.
 
-对话文件导入支持 ChatGPT、Claude、Gemini（Google Takeout JSON）和 DeepSeek 的官方导出，以及其他 AI 的 Markdown／JSON 对话记录。Claude、Gemini、DeepSeek、豆包、Kimi、通义千问（含 Qwen 国际站）提供网页适配试用：浏览器授予网站权限后默认自动运行；支持原生侧栏、项目关联、已加载消息同步、原文定位和输入框填入。网页历史导入读取已加载标题并逐条保存已加载正文；仅保存当前已加载的消息，不保证完整历史。ChatGPT 保留专用历史列表与正文同步。新增适配尚未经登录网站逐一验收；BYOK 模型服务商与对话来源平台相互独立。
+## Core value
 
-## 核心价值
+Help users continue the same project across AI chats and trace decisions back to the original discussion. Measure the effort required to switch platforms and review sources.
 
-帮助用户在不同 AI 对话间继续同一项目，并随时从文档回到达成结论的讨论。以换平台续聊和核对来源的效率衡量体验。
+## Responsibilities
 
-## 入口职责
+- Sidecar handles project creation, linking the current conversation, and access to project material. Project files and sticky notes stay separate from the document.
+- Conversation Canvas/library: source material and continuous discussion in original question/answer order.
+- Knowledge Space: user intent and confirmed Source Scope define the space. AI proposes; the user owns the knowledge.
+- Reader: the intended reading path is Knowledge Graph → Reader → continuous context → previous/next knowledge. Native-platform navigation is a source-tracing fallback.
+- Overview: brief document description, chapter reading order and sources; lasting detail belongs in Wiki.
 
-- Sidecar 负责创建项目、关联当前对话和访问项目内容。项目资料和便利贴独立于正式文档。
-- Conversation Canvas / 对话库：原始材料的入口与连续讨论，保持原来问答顺序。
-- Knowledge Space：用户意图与用户确认的 Source Scope 决定知识空间；AI 提建议，用户拥有结果。
-- Reader：沿知识和相关原文连续阅读；Knowledge Graph → Reader → 连续上下文 → 前一个／后一个知识是目标阅读路径。原平台跳转是来源追溯的后备能力。
-- Overview：文档的简短说明、章节阅读顺序与来源；长期细节留在 Wiki，不把所有能力堆入总览。
+Start in the conversation library. Import, find, and read conversations, then select the ones for a project. Export selected sources to an external agent and import its Markdown into the same project. Preview the document and review the original sources in the workspace. Local backups preserve saved records.
 
-主流程从对话库开始。用户导入、搜索和阅读原始对话，按项目选择材料。需要总结时，把材料导出交给外部 Agent，再将 Markdown 导入同一个项目。工作台用于预览、排版、核对来源与查看版本，已保存记录可随备份迁移。
+## Knowledge and provenance
 
-在项目内连接本机 Agent 后，可以直接生成待核对的 Markdown 草稿。自动整理按项目启用，由用户选择允许整理的对话。同步成功后把增量消息、必要上下文与当前正文交给 Agent，工作台保留差异和来源供用户核对，正式文档由用户采用后更新。
+Keep original material, generated explanation and personal maintenance distinct. Preserve continuity and the user's learning path across conversations. AI suggestions, direct confirmation, user reports, personal workflow status and verified code delivery are different. A pasted suggestion inside a user message does not prove adoption.
 
-## 知识与来源
+Compare subjects, operating modes, versions and prerequisites before declaring a conflict. Parallel modes such as platform-provided AI and user BYOK do not replace each other merely by chronology. Consolidating repetition must retain their distinct conditions and sources. Tangential discussion is not automatically a current-project feature; relevance-routing proposals must preserve originals and the user's ability to include them, without silent keyword deletion.
 
-原始材料、生成解释和个人维护内容分别保留。保持跨 Conversation 阅读中的上下文连续和个人认知路径。AI 建议、直接确认、用户报告、个人处理状态与实际代码验证不得混同；粘贴建议的 user 消息不自动证明采纳。
+Do not silently expand source scope. Preserve traceable quotes, roles, order and source versions. Report changed sources; unknown dates do not become sync timestamps. Missing/deleted material does not prove resolution. Saving or reading does not confirm truth.
 
-判断结论是否冲突时，先区分主体、运行模式、版本和前提；平台自带 AI 与用户 BYOK 等并行模式不因出现时间不同而自动互相替代。合并重复解释须保留各模式的独有条件和来源。真实对话中的旁支讨论不自动成为当前项目功能；相关性分流方案须保留原文和用户恢复纳入的选择，不以关键词静默删除。
+Never overwrite or silently truncate personal edits, drafts, snapshots, original code or conditions. Preview updates before adoption. Do not turn errors into content or partial material into supposedly complete results. Retain successful batches after failure. Cancellation and source changes block stale publication.
 
-来源范围不自动扩大。引用、角色、顺序与来源版本可追溯，来源变化如实提示，未知日期不以同步或生成时间代替。删除或失效的来源不证明问题已解决。保存与阅读不自动确认事实。
+## Producing and consuming knowledge
 
-个人编辑、草稿、收藏快照和原始代码条件不自动覆盖或静默截断；更新先预览再采用。错误不能变成内容，缺失不能冒充完整结果。失败保留成功批次，取消和来源变化阻止旧结果发布。
+The workbench displays imported Markdown as one continuous document with its original headings, tables and code. A citation can open its original message when it matches the project's recorded source export.
 
-## 知识生产与消费
+The native sidebar shows the current chat and project sources above the Handoff, Files, and Notes tabs. When switching AI platforms, use Handoff to drag in the full document or the changes between its two most recently saved versions. Use the workbench to adopt an agent draft and see the full version history.
 
-项目工作区连续展示导入的 Markdown，保留原有标题层级并复用表格、代码与原文核对面板。只有能与该项目导出记录匹配的引用才连接来源。
+Reading, keyword search, and Markdown export and import run without model calls. Users can configure and test an AI connection. Native insertion leaves sending to the user and preserves their existing draft.
 
-原生侧栏顶部展示当前对话及项目的对话来源，下方提供「交接」「资料」「便利贴」。换到另一个 AI 时，可在「交接」拖入完整正文，或只带上最近两版已保存正文的差异。工作台负责采用 Agent 草稿和查看完整版本历史。
+## Development and release
 
-正常阅读、关键词查找、导出与回导不调用模型。可手动配置和测试 AI 连接。原生插入不自动发送、不覆盖已有输入草稿。
+Respect the explicit task scope. Product discussion alone does not authorize implementation. Reuse analysis and successful requests; renaming does not clear caches. Keep concurrency/recovery bounded, and never discard original conditions merely to reduce a bill. Automated simulation is not live-model validation.
 
-## 开发与发布
-
-遵守每次用户明确范围。理念讨论本身不授权功能开发。可复用已有分析与成功请求，不为改名清空缓存；并发与恢复有界，不为降低账单静默丢弃原始条件。自动化模拟不等于真实模型验证。
-
-统一产品显示名称为 **ClearChat**。兼容旧数据所需的 `AtlasAI` 类型、`atlas-*` 标识、数据库与备份格式保留。README、架构文档与历史实现说明不能覆盖最新的用户授权和上述原则。
+Use **ClearChat** as the visible product name. Retain legacy `AtlasAI`, `atlas-*`, database and backup identifiers where needed for compatibility. Historical implementation notes cannot override current product direction or explicit user scope.

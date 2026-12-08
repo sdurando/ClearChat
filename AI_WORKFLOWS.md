@@ -1,16 +1,16 @@
-# 对话整理与 Markdown 回导
+# Organize conversations with an agent
 
-1. 在对话库导入或同步对话，将所选对话加入项目。
-2. 在对话库勾选对话，点「导出给 Agent」，选择回导项目并下载 `atlas-sources.md`。
-3. 把文件交给 Codex、Claude Code 等 Agent，告诉它整理目标。可使用 [ClearChat 整理 Skill](skills/clearchat-summarize/SKILL.md) 或文件内的说明。
-4. 在同一项目导入 Agent 返回的 Markdown，预览正文与引用后保存。再次导入时从「更新 MD」替换当前 Markdown，旧稿留在版本记录里。默认文件名是 `summary.md`。
+1. Import or sync conversations, then add the selected chats to a project.
+2. Select chats in the library, choose **Export for an agent**, and pick the project for the summary. Download `atlas-sources.md`.
+3. Give the file and your task to an agent such as Codex or Claude Code. Follow the included instructions or use the [ClearChat skill](skills/clearchat-summarize/SKILL.md).
+4. In the same project, import the resulting Markdown. Preview the document and its citations before saving. Use **Update MD** to replace the current Markdown while keeping the earlier version in history. The default filename is `summary.md`.
 
-根据用途选择篇幅和结构。短对话可以写成一则笔记，学习笔记可以保留推导、例题和纠错。引用编号以实际导出文件为准。将原始导出标记原样保留在文末，单独占一行。旧文件的首行标记仍可识别。
+Choose the length and structure that fit the task. A short conversation can become a single note. Study notes can keep reasoning, worked examples, and corrections. Use citation labels from the exported source file. Copy the export marker unchanged onto its own line at the end of the document. Existing files with a first-line marker still import.
 
 ```markdown
-[原话](atlas-sources.md#m0001)
+[Original discussion](atlas-sources.md#m0001)
 ```
 
-ClearChat 在本机保存导出编号、消息对应关系与原文快照。点击回导章节里的有效引用，可以在原文面板查看导出时对应的消息。无法定位的引用会在导入预览提示。普通 Markdown 也可以添加为无来源章节。
+The workspace stores the handoff ID, message IDs, and source snapshots locally. A resolved citation opens the saved original message. Unresolved citations are shown in the import preview. Plain Markdown can be imported without source links.
 
-对话采集、搜索、文档导出、回导和核对不调用模型。设置中的 AI 连接可手动保存、加载模型和测试连接。
+Capture, search, export, import, and source review run without model calls. The AI Connection settings are available for manually saving a connection, listing models, and testing it.

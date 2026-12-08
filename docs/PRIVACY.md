@@ -1,36 +1,34 @@
-# ClearChat 数据与隐私
+# ClearChat data and privacy
 
-**简体中文** · [English](en/PRIVACY.md)
+Conversations, source versions, projects, notes, the knowledge ledger, reading state, analysis caches and API configuration remain in the current browser. The public version provides neither a shared AI service nor knowledge cloud sync. Export files are chosen by you and read locally. After website permission is granted, the extension checks open conversations locally and records sync activity. It saves detected messages when you choose **Sync** or turn on **Auto-sync**. Revoking site permission stops detection and capture while retaining saved material. Detection and sync make no model calls or uploads to ClearChat servers.
 
-对话、来源版本、项目、笔记、收藏、阅读记录、知识点账本、分析缓存和 API 配置保存在当前浏览器。公开版本不提供共享 AI 服务或知识库云同步。导出文件由你主动选择并在本机读取。授予浏览器网站权限后，扩展在本机检查已打开对话的更新，检测列表只保存同步活动信息。点击「同步」或开启「自动同步」后才保存检测到的正文。撤销网站访问权限会停止检测和采集，已保存的材料仍在本地。同步和检测不调用模型或上传到 ClearChat 服务器。
+## When data leaves the device
 
-## 何时离开设备
+- Web scanning, sync and capture access ChatGPT for the selected material. Export files are parsed locally.
+- Agent updates pass the current Markdown, new messages from the selected sources and nearby context to your chosen CLI through the local bridge. The CLI can send this content to its provider under its own sign-in and configuration. You can enable or pause automatic drafting per project and still generate drafts manually.
+- Explicit Wiki generation or updates send the necessary material from the selected scope and the task directly to your chosen provider. Recovery and retries may resend the affected material.
+- Optional semantic enhancement and embedding indexing can send relevant content to the configured provider; these are advanced settings.
+- Explicit connection tests may send small requests and incur charges.
+- Reading, local keyword search, editing, and export run locally. Export can include original quotes and source IDs. Review sensitive content before sharing a file.
 
-- 网页扫描、同步或捕获访问 ChatGPT，读取对应材料；导出文件由本机解析。
-- 使用「Agent 整理」时，扩展通过本机连接程序把当前 Markdown、已选来源的增量消息和必要上下文交给你选择的 Agent CLI。CLI 可根据其登录与配置向对应服务商发送这些内容。自动整理需要按项目启用，可以暂停，停用后仍可手动生成草稿。
-- 主动生成或更新 Wiki 时，所选范围内的必要材料和任务直接发送至你选择的服务商。补读和重试可能再次发送对应材料。
-- 可选语义增强和向量建立可能向你配置的服务商发送相关内容，入口在高级设置。
-- 主动连接测试可能发送小型请求并计费。
-- 普通阅读、本地关键词查找、编辑和项目导出在本地完成。导出可附原话与来源编号。分享前请核对其中的私人内容。
+Provider handling depends on its policies and your configuration. ClearChat does not proxy BYOK keys or generation requests through its own server.
 
-所选服务商如何处理请求取决于其政策和你的配置。ClearChat 不通过自有服务器转发 BYOK 密钥或生成请求。
+## Keys and caches
 
-## 密钥与缓存
+API keys are stored in the current browser and excluded from knowledge backups. Browser storage is not an independent key vault. Protect the device and profile, and never upload configuration, backups or keys to a public repository.
 
-API 密钥保存在当前浏览器，不包含在知识备份中；本地浏览器存储不是独立密钥保险库。妥善管理设备与浏览器配置，切勿将配置文件、备份或密钥上传公开仓库。
+Validated extraction and writing results may be cached locally for reuse. Usage diagnostics retain phase, model, duration and token metadata. Full diagnostic exports may include private project metadata. Redact them before sharing. Billing can remain unknown even when a task is canceled.
 
-已校验的抽取和写作结果可保存在本机，以便复用。用量诊断保留请求阶段、模型、耗时和 Token 等元数据；完整诊断导出可能包含私有项目元信息，提交反馈前需要脱敏。未知计费不表示免费，取消也不保证服务商未收费。
+## Extension permissions
 
-## 扩展权限
+Fixed host permissions cover ChatGPT and the six AI website adapters and their listed aliases, granted by the browser on install or update. Custom API endpoints still request optional access. `storage` holds local configuration; `tabs`/`scripting` connect supported AI websites and the workbench; `alarms` maintain sync inventory; `sidePanel` supports the native browser sidebar. Opening a sidebar does not import an ordinary webpage as an AI conversation. Explicit selected-history imports open inactive tabs one at a time to read loaded bodies; a tab the user activates is retained. The extension does not automatically open every account conversation.
 
-固定站点权限覆盖 ChatGPT 以及上述六类 AI 网页和其已列出的域名别名；安装或更新时由浏览器授予权限。自定义 API 地址仍按需申请权限。`storage` 保存本地配置，`tabs` / `scripting` 连接支持的 AI 页面与工作区，`alarms` 维护同步目录，`sidePanel` 支持浏览器原生侧栏。普通网页不因打开侧栏而成为已导入 AI 对话。历史导入仅在用户选中并导入时逐条打开后台标签页读取已加载正文；用户激活该标签页后不会自动关闭它。不会自动批量打开账号所有历史。
+Insertion fills the composer without sending. Existing input drafts are preserved, with copying as a fallback.
 
-主动插入仅填写输入框、不发送；原输入已有草稿时保留，并使用复制退路。
+Connecting an agent requests the optional `nativeMessaging` browser permission to communicate with the local bridge registered for this extension.
 
-连接 Agent 时，浏览器会按需申请 `nativeMessaging` 权限，用于与已登记给本扩展的本机连接程序通信。
+## Backups and feedback
 
-## 备份与反馈
+Backups contain private conversation text and personal records and are saved only to your chosen location. Restore replaces local knowledge; keys are excluded. Back up before uninstalling, clearing browser data or changing extension identity.
 
-备份包含私人对话正文和个人记录，只保存到你选择的位置；恢复会替换本机知识数据，操作前确认。不包含 API 密钥。卸载、清理浏览器或更换扩展身份前先备份。
-
-反馈请提供版本、模型、错误码和复现步骤；删除密钥、账号信息和私人正文，优先使用虚构材料。本地历史诊断、真实上下文示例、部署文件和机器专用指令不属于公开源码包。
+Report the version, model, error code and reproduction steps. Remove keys, account information and private text; prefer fictional examples. Historical diagnostics, real private context examples, deployment files and machine-specific instructions are outside the public source package.

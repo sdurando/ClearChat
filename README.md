@@ -34,4 +34,4 @@ npm run build
 
 Run `npm run check` for lint, type checks, tests, and the extension build. Run `npm run dev:demo` for the sample workbench in a browser. Run `npm run build:demo` to build the static demo into `dist-demo/`.
 
-[Getting started](docs/en/GETTING_STARTED.md) · [Privacy and permissions](docs/en/PRIVACY.md) · [Contributing](docs/en/CONTRIBUTING.md) · [MIT license](LICENSE)
+[Getting started](docs/GETTING_STARTED.md) · [Privacy and permissions](docs/PRIVACY.md) · [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE)

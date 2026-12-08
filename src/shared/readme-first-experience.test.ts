@@ -1,8 +1,7 @@
 import {expect,it} from "vitest";
 import zh from "../../docs/README.zh-CN.md?raw";
 import en from "../../README.md?raw";
-import zhPrinciples from "../../PRODUCT_PRINCIPLES.md?raw";
-import enPrinciples from "../../docs/en/PRODUCT_PRINCIPLES.md?raw";
+import enPrinciples from "../../PRODUCT_PRINCIPLES.md?raw";
 
 it("introduces local-first docs, interactive pages, and original quote traceability",()=>{
  const zhIntro = zh.split("## 安装到")[0], enIntro = en.split("## Install on")[0];
@@ -32,12 +31,8 @@ it("links to ClearChat releases and explains loading the extension in both brows
   expect(install.match(/^\d\. /gmu)).toHaveLength(3);
  }
 });
-it("keeps platform coverage and capture boundaries in both versions of the product principles",()=>{
- for(const text of [zhPrinciples,enPrinciples]){
-  for(const platform of ["ChatGPT","Claude","Gemini","Google Takeout JSON","DeepSeek","Kimi","Qwen"])expect(text).toContain(platform);
- }
- expect(zhPrinciples).toMatch(/浏览器授予(?:对应)?网站权限后[^。\n]*默认(?:自动运行|启用)/u);
+it("keeps platform coverage and capture boundaries in the product principles",()=>{
+ for(const platform of ["ChatGPT","Claude","Gemini","Google Takeout JSON","DeepSeek","Kimi","Qwen"])expect(enPrinciples).toContain(platform);
  expect(enPrinciples).toMatch(/run automatically after browser website permission/iu);
- expect(zhPrinciples).toMatch(/仅保存当前已加载的消息[^。\n]*(?:不保证完整历史|更早的历史可能尚未加载)/u);
  expect(enPrinciples).toMatch(/saves currently loaded messages, not guaranteed full history/iu);
 });

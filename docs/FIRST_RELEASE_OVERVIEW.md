@@ -1,28 +1,26 @@
-# ChatAtlas 首版范围
+# ChatAtlas first release
 
-**简体中文** · [English](en/FIRST_RELEASE_OVERVIEW.md)
+Version **0.1.8 Alpha** for Chrome and Edge. This describes available features and limits.
 
-版本为 0.1.8 Alpha，适用于 Chrome 和 Edge。以下为可用入口和实际限制。
+## Supported platform
 
-## 支持平台
+File import accepts official exports from ChatGPT, Claude, Gemini (Google Takeout JSON) and DeepSeek, plus Markdown/JSON transcripts from other AIs. Beta website adapters for Claude, Gemini, DeepSeek, Doubao, Kimi and Qianwen (including Qwen international) run automatically after browser website permission, with pause/resume controls. They support the native sidebar, local search, project association, loaded-message sync, source location and composer insertion. Website history import reads loaded titles and saves loaded bodies one at a time; it saves currently loaded messages, not guaranteed full history. ChatGPT retains its dedicated history inventory and body sync. The new adapters still need signed-in live-site acceptance; BYOK model providers are independent of conversation-source support.
 
-对话文件导入支持 ChatGPT、Claude、Gemini（Google Takeout JSON）和 DeepSeek 的官方导出，以及其他 AI 的 Markdown／JSON 对话记录。Claude、Gemini、DeepSeek、豆包、Kimi、通义千问（含 Qwen 国际站）提供网页适配试用：浏览器授予网站权限后默认自动运行，可在设置中暂停或恢复；支持原生侧栏、本地查找、项目关联、已加载消息同步、原文定位和输入框填入。网页历史导入读取已加载标题并逐条保存已加载正文；仅保存当前已加载的消息，不保证完整历史。ChatGPT 保留专用历史列表与正文同步。新增适配尚未经登录网站逐一验收；BYOK 模型服务商与对话来源平台相互独立。
+You can copy or export context for manual use in another AI. Selecting a BYOK model provider also does not imply conversation import or sidebar support for its website.
 
-现有上下文可以复制／导出，再由用户手动带到其他 AI。配置不同 BYOK 模型服务商用于整理，也不等同于支持对应网站的对话导入或侧栏。
+## Available capabilities
 
-## 已开放能力
-
-| 状态 | 能力 |
+| Status | Capability |
 | --- | --- |
-| 主路径 | ChatGPT ZIP/JSON 与网页导入、本地关键词查找、原文连续阅读、范围确认、总览/Wiki 整理、预览保存、个人编辑、来源回看 |
-| 主路径 | 原生侧栏查找、搜索结果定位、Reader 阅读、项目关联与保护草稿的主动插入 |
-| 主路径 | 备份恢复、成功分析复用、有界恢复、请求与用量记录 |
-| 主路径 | 单个或多个对话整理为总览与 Wiki，核对、编辑、按需更新和导出 Markdown／可打印 PDF 的 HTML |
-| 历史兼容 | 独立项目问答、事项与演进工作区已移除；旧数据保留，历史事项和演进可选导出 |
-| 高级可选 | 语义检索、向量配置及主动建索引 |
-| 暂未开放 | 架构 AI 生成；已有内容继续可读与维护 |
-| 未提供 | 知识库云同步、共享付费服务、其他平台完整原生采集与插入 |
+| Main path | ChatGPT ZIP/JSON and webpage import, local keyword search, continuous originals, confirmed scope, overview/Wiki generation, review/save, personal edits and sources |
+| Main path | Native sidebar search, discussion navigation, Reader, project association, and draft-preserving insertion |
+| Main path | Backup/restore, successful-analysis reuse, bounded recovery, request and usage records |
+| Main path | Organize one or multiple conversations into an overview/Wiki; review, edit, update on demand and export Markdown/printable HTML |
+| Legacy compatibility | Independent project Q&A, matters and evolution workspaces are retired; data remains and saved matters/evolution can be exported |
+| Advanced optional | Semantic search, embeddings and explicit indexing |
+| Gated | Architecture AI generation; existing content readable and maintainable |
+| Unavailable | Knowledge cloud sync, shared paid AI service, complete native integration with other platforms |
 
-一次整理最多 24 条对话；首次完整分析长材料仍需输入和输出 Token。原文引用与程序校验不等于事实证明，个人标记处理不代表实际代码完成。
+One scope supports up to 24 conversations. Initial complete analysis of long material still consumes input and output tokens. References and program checks are not factual proof, and personal completion marks do not establish code delivery.
 
-第一版更适合邀请用户验证「自己的材料能否顺畅导入 → 整理 → 查阅 → 交给新 AI」这条路径。自动化模拟通过后，真实模型质量、耗时、费用及 ChatGPT 页面兼容性仍需按[发布清单](RELEASE_CHECKLIST.md)记录。
+Use the preview to validate the path **import your material → organize → read → hand context to a new AI**. Record real-model completeness, time, cost and current ChatGPT compatibility separately from mocked tests using the [release checklist](RELEASE_CHECKLIST.md).
