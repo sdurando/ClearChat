@@ -1,16 +1,14 @@
-# 项目导出
+# Project export
 
-**简体中文** · [English](en/CONTEXT.md)
+Use **Export** in either the Project Workbench or the native sidebar for the saved overview and Wiki, sharing the **Brief**, **Handoff**, and **Audit** Markdown presets. Separate project-context, handoff and sidebar-context entries have been removed.
 
-项目工作台与原生侧边栏的「导出」统一提供总览和 Wiki 文件导出，并共用 **精简**（Brief）、**开发**（Handoff）和 **审计**（Audit）三种 Markdown 预设；原有「使用项目上下文」、交接窗口和侧栏项目上下文入口已移除。
+1. Open a project in the Workbench or sidebar and select **Export**.
+2. Pick an export mode: **Brief** (clean reading & quick context), **Handoff** (technical specs, confirmed decisions, and compact locators for teammates, Codex, or Claude Code), or **Audit** (full overview, attribution marks, excerpts, and check details). In the Workbench, you can also select specific Wiki chapters or previously saved records.
+3. Markdown is the default (copy or download `.md`); HTML, plain text and JSON are also available in the Workbench. HTML can be printed to PDF in the browser.
+4. Adjust source excerpt options if needed, then copy or export.
 
-1. 在工作台或侧边栏打开项目，点击「导出」。
-2. 选择导出模式：精简（适合快速阅读与轻交接）、开发（适合交给队友、Codex 或 Claude Code，含技术规则、已定决定与紧凑原话定位）或审计（含完整总览、归属标注、原话摘录与核对信息）。在工作台可进一步勾选项目总览、指定 Wiki 章节或历史记录。
-3. 默认导出 Markdown（支持一键复制或下载 `.md`），工作台也支持 HTML、纯文本或 JSON。HTML 可通过浏览器打印为 PDF。
-4. 按需调整来源摘录选项，点击复制或导出。
+Markdown or text files can be provided to another AI as attachments. The six Beta website adapters support native panels and composer insertion and run automatically after browser permission. Website inventory and bodies are limited to loaded content, without guaranteed full history.
 
-Markdown 或纯文本可作为附件提供给其他 AI。支持的六类 AI 网页已提供原生侧栏与输入框适配试用，网页采集在浏览器授权后自动运行；网页历史与正文限已加载内容，不保证账号完整历史。
+Export makes no model call and does not rewrite content. Preserve distinctions between proposals, plans, user reports and actual verification. Source references do not certify every interpretation. Save personal edits before exporting.
 
-导出不调用模型，也不改写正文。建议、计划、用户报告和实际验证的区别应保留在已保存内容中；附有来源不代表每条解释已确认正确。导出前先保存个人修改。
-
-不再提供独立的任务打包和 AI 精炼入口。历史收藏、快照和备份数据保留，不会因入口移除而自动删除。文档路径保留以兼容已有链接。
+Separate task packing and AI-refinement entries are retired. Existing collections, snapshots and backup data are retained. This documentation path remains compatible with existing links.

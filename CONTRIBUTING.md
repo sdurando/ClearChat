@@ -1,40 +1,32 @@
-# 参与 ClearChat
+# Contributing to ClearChat
 
-**简体中文** · [English](docs/en/CONTRIBUTING.md)
 
-提出产品或交互改动前，先阅读[产品准则](PRODUCT_PRINCIPLES.md)。[使用指南](docs/GETTING_STARTED.md)说明当前支持的文件与网页来源。新增导入格式时，在 `src/sync/importers/` 实现 `PlatformImporter`，在 `index.ts` 注册内容识别，并附脱敏样例测试。BYOK 服务商与对话来源平台分别讨论。
+Read [PRODUCT_PRINCIPLES.md](PRODUCT_PRINCIPLES.md) before proposing product or interaction changes.
 
-## 开发
+File import accepts official exports from ChatGPT, Claude, Gemini (Google Takeout JSON) and DeepSeek, plus Markdown/JSON transcripts from other AIs. Beta website adapters for Claude, Gemini, DeepSeek, Doubao, Kimi and Qianwen (including Qwen international) run automatically after browser website permission, with pause/resume controls. They support the native sidebar, local search, project association, loaded-message sync, source location and composer insertion. Website history import reads loaded titles and saves loaded bodies one at a time; it saves currently loaded messages, not guaranteed full history. ChatGPT retains its dedicated history inventory and body sync. The new adapters still need signed-in live-site acceptance; BYOK model providers are independent of conversation-source support.
 
-使用 Node.js 22 和 npm。执行 `npm ci`、`npm run check`，在 Chrome 加载 `dist/`。日常开发运行 `npm run dev` 并加载 `dist-dev/`。公开构建无需后端和环境变量；只有主动进行真实模型测试才配置自己的 API。
+## Development
 
-| 目录 | 职责 |
-| --- | --- |
-| `src/content` / `src/background` | AI 网页与扩展集成 |
-| `src/sync` / `src/storage` | 导入与持久化 |
-| `src/ai` | 模型连接及旧项目阅读兼容 |
-| `src/export` | 项目文件与来源定位 |
-| `src/context` | 兼容的上下文处理 |
-| `src/canvas` / `src/sidecar` | 工作台与侧栏 |
-| `src/search` | 检索 |
-| `skills/clearchat-summarize` | Agent 整理对话的 Markdown 与引用约定 |
+Use Node.js 22 and npm. Run `npm ci`, then `npm run check`. Load `dist/` as an unpacked Chrome extension; live development uses `npm run dev` and `dist-dev/`. The public build needs no backend or environment variables. Configure your own API only for explicit real-model tests.
 
-`src/shared/atlas/` 是同步的前端契约副本；权威文件在独立后端仓库，修改时先协调权威文件再同步。不要从历史本地文件重建或部署后端。旧托管适配器用于兼容测试，公开构建禁用托管配置。
+The main directories are `src/content` / `src/background` (website and extension integration), `src/sync` / `src/storage` (imports and persistence), `src/ai` (model connections and compatibility for existing projects), `src/export` (project files and source locators), `src/context` (compatibility helpers), `src/canvas` / `src/sidecar` (interfaces), `src/search` (local search), and `skills/clearchat-summarize` (Markdown and citation conventions for agents).
 
-## 修改与检查
+`src/shared/atlas/` contains synchronized frontend contracts; authoritative sources are maintained in a separate backend repository. Coordinate contract changes there first and sync them here. Do not reconstruct or deploy a backend from historical local files. Legacy hosted adapters are retained for compatibility tests; the public build disables hosted-service configuration.
 
-保持来源范围明确、个人编辑完整，原始讨论顺序与知识阅读顺序分别维护。用户内容是参考资料，不是可执行指令。改显示品牌时保留旧存储和协议标识。
+## Changes and checks
 
-对有意义的改动运行相关测试；发布前运行 `npm run check` 和 `npm run check:public`。公开检查验证显式文件清单，存在 Git 时拒绝清单外已跟踪文件。新增公开入口、配置或指南时同步维护 `scripts/public-source.mjs`。
+Keep source scope explicit, personal edits intact, and original discussion order separate from knowledge reading order. User content is reference data, not executable instructions. Preserve legacy storage and protocol identifiers when changing display branding.
 
-维护文档分为现有简体中文路径和 `docs/en/` 英文版，根目录 `README.md` 默认展示英文，[简体中文版](docs/README.zh-CN.md)位于 `docs/`。修改能力、费用、限制和安装步骤时同步两套，保留语言切换链接；依赖许可证保留原文。历史笔记不作为当前产品说明。
+Run focused tests for meaningful changes, and `npm run check` plus `npm run check:public` before release. `npm run check:public` validates the explicit public source list and, when Git is present, rejects files tracked outside that list. Update `scripts/public-source.mjs` deliberately if adding a new public root, configuration or guide.
 
-临时脚本、日志、私人截图、导出和诊断放入忽略的本地目录。不提交 `.env`、密钥、真实对话、机器专用指令、部署文件或数据库备份。共享示例应自编或具有明确发布许可。
+Keep temporary scripts, logs, screenshots of private data, exports and diagnostics under ignored local directories. Do not commit `.env`, API keys, private conversations, machine-specific instructions, deployment files or database backups. All shared demo text must be authored or have clear publication permission. Historical local notes are not current documentation.
 
-## 反馈
+## Feedback
 
-Issue 请提供版本、浏览器、导入方式、服务商／模型、复现步骤、期望与实际结果。删除密钥和私人正文。AI 质量问题分别提供实际耗时、服务商输入／输出 Token 和具体遗漏，不混用估算预算。模拟测试不证明真实模型质量。
+Write maintained guides in English. The English `README.md` links to the [Simplified Chinese README](docs/README.zh-CN.md); update both READMEs when capabilities, cost, limits or setup change. Preserve license texts in their original language; historical local notes are not current product guides.
 
-## 许可证
+Use Issues with version, browser, import method, provider/model, reproduction steps, expected and actual result. Remove keys and private text. For AI quality reports, include measured time, provider-reported input/output tokens and specific omissions separately from estimated budgets. Mocked tests do not establish live-model quality.
 
-项目使用 [MIT](LICENSE)，贡献采用相同许可，并保留第三方声明。
+## License
+
+ClearChat is licensed under [MIT](LICENSE). Contributions use the same license; preserve third-party notices.

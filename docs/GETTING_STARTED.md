@@ -1,61 +1,55 @@
-# 开始使用 ClearChat
+# Getting started with ClearChat
 
-**简体中文** · [English](en/GETTING_STARTED.md)
+Follow the [three-step installation guide](../README.md#install-on-chrome-or-edge) to load ClearChat in Chrome or Edge.
 
-先按[三步安装说明](README.zh-CN.md#安装到-chrome-或-edge)把 ClearChat 加载到 Chrome 或 Edge。
+File import accepts official exports from ChatGPT, Claude, Gemini (Google Takeout JSON) and DeepSeek, plus Markdown/JSON transcripts from other AIs. Beta website adapters for Claude, Gemini, DeepSeek, Doubao, Kimi and Qianwen (including Qwen international) run automatically after browser website permission. They support the native sidebar, project association, loaded-message sync, source location and composer insertion. Website history import reads loaded titles and saves loaded bodies one at a time; it saves currently loaded messages, not guaranteed full history. ChatGPT retains its dedicated history inventory and body sync. The new adapters still need signed-in live-site acceptance; BYOK model providers are independent of conversation-source support.
 
-对话文件导入支持 ChatGPT、Claude、Gemini（Google Takeout JSON）和 DeepSeek 的官方导出，以及其他 AI 的 Markdown／JSON 对话记录。Claude、Gemini、DeepSeek、豆包、Kimi、通义千问（含 Qwen 国际站）提供网页适配试用：浏览器授予网站权限后默认自动运行；支持原生侧栏、项目关联、已加载消息同步、原文定位和输入框填入。网页历史导入读取已加载标题并逐条保存已加载正文；仅保存当前已加载的消息，不保证完整历史。ChatGPT 保留专用历史列表与正文同步。新增适配尚未经登录网站逐一验收；BYOK 模型服务商与对话来源平台相互独立。
+After you grant browser website access, **Sync check** on the home page checks open AI conversations for new chats and updates to saved ones. By default, choose **Sync** next to a conversation to save it. Turn on **Auto-sync** to save detected updates locally as they appear. Bulk history import remains available in the conversation list, which also lets you filter saved conversations by platform. Revoking a site's browser permission stops detection and capture there.
 
-授予浏览器网站权限后，首页「同步检测」会检查已打开的 AI 对话，并列出新对话和已保存对话的更新。默认在检测区点「同步」后保存正文。开启「自动同步」后，检测到的更新会自动保存到本机。历史批量导入仍可从对话材料区发起。平台分类可筛选已导入的对话，撤销网站权限会停止网页检测和采集。
+## Manage projects and sources
 
-## 管理项目和来源
+Load the extension from source or a published Release, then open the workbench from its icon. Import, local search, reading, existing knowledge and the example do not need an API key.
 
-从源码或 Release 加载扩展后，点击图标打开工作台。无 API 也能使用本地查找、阅读、导入、已有项目与示例。
+Scan ChatGPT conversation titles and sync selected text, or import a ChatGPT ZIP/JSON export. Web sync needs a signed-in ChatGPT browser session; file import is a fallback. A visible title does not mean its complete text has been saved, and visible webpage messages do not represent all history.
 
-通过材料区扫描 ChatGPT 标题并同步所选正文，或导入 ChatGPT 导出的 ZIP/JSON。网页同步需要当前浏览器登录 ChatGPT；文件导入可作为备用方式。标题已出现不代表完整正文已同步，页面可见内容也不等于整份历史。
+The workbench has a conversation library and a list of saved projects. Select chats to start a project or add them to an existing one. You can also start with an empty project.
 
-工作台首页提供对话库和已保存项目。勾选对话后可以新建项目或加入已有项目，也可以先创建空项目。
+## Import Markdown written by an agent
 
-## 将 Agent 整理的 Markdown 导回项目
+1. Select chats in the library, choose **Export for an agent**, and select or create the project for the summary. Download `atlas-sources.md`. From inside a project, use **Export conversations for an agent** in the **Import Markdown** dialog.
+2. Give the file to Codex or Claude Code and describe your purpose, what to retain, and the level of detail. Ask the agent to write Markdown with links to source messages and put the export marker at the end. You can use the [ClearChat summary skill](../skills/clearchat-summarize/SKILL.md).
+3. Choose the agent's Markdown file in the same project. Preview the content and citations, then select **Add to workspace**. Read it as one continuous document. Choose **Update MD** for a replacement and use version history to find the earlier draft.
+4. Click a citation in the text or a table to open the evidence panel and read the original message and its context as saved at export time.
 
-1. 在对话库勾选对话，点「导出给 Agent」，选择或新建回导项目后下载 `atlas-sources.md`。也可以从项目的「导入 Markdown」弹窗点「导出对话给 Agent」。
-2. 将文件交给 Codex 或 Claude Code，说明用途、想保留的内容和详略。让 Agent 写出 Markdown，并在文末保留导出标记和正文中的消息引用。也可以使用 [ClearChat 整理 Skill](../skills/clearchat-summarize/SKILL.md)。
-3. 回到同一项目选择 Agent 生成的 Markdown，预览内容和引用，再点击「添加到工作区」。正文按原有 Markdown 标题连续显示。再次导入时可用「更新 MD」，旧稿保留在版本记录里。
-4. 点击正文或表格里的引用，打开依据面板查看导出时保存的原话及前后文。
+This workflow works without an API key. To configure or manually test a model connection, open **Settings → AI connection**.
 
-这套流程无需配置 API。需要时可在「设置 → AI 连接」配置和手动测试模型连接。
+## Read and maintain
 
-## 阅读与维护
+The overview introduces the project and maintained matters. Wiki holds lasting detail. Open chapter navigation, source comparisons or continuous originals when needed. Previous/next navigation follows saved reading order and does not mark content understood automatically.
 
-在文档总览下连续阅读 Markdown。右侧定位条可以跳到正文标题。左侧列出相关 AI 对话，正文中的引用卡片和「核对」可以打开保存的原话或前后文。
+Use the document's navigation rail to jump to a heading. The sidebar lists the source conversations. Choose a citation or **Sources** in the document toolbar to open the saved original message and its context.
 
-## 在 AI 网页侧栏使用
+## Use the AI website sidebar
 
-ChatGPT 保留原有页面入口；六类其他受支持的 AI 网页获得浏览器权限后自动出现 ClearChat 按钮。通过页面按钮、扩展图标或 Ctrl+Shift+Y 打开原生侧栏。
+ChatGPT retains its page entries. The six other supported AI website adapters automatically show a ClearChat button after browser website permission. Open the native sidebar from that button, the extension icon or Ctrl+Shift+Y.
 
-点「新建项目」保存项目，或选择已有项目并关联当前对话。对话来源位于「交接」「资料」「便利贴」标签的上方。在「交接」可以阅读完整正文，也可以把正文或「本轮更新」拖入当前 AI 的输入框，或点「填入对话」。本轮更新取自最近两版已保存的正文。要核对或采用 Agent 草稿，请打开工作台。手动让 Agent 更新时，可在工作台的「更新 MD」里复制带原文引用的当前正文。
+Choose **New project**, or select an existing project and link the current conversation to it. Project sources appear above **Handoff**, **Files**, and **Notes**. Under **Handoff**, read the full document, drag it or its latest update into the current AI composer, or choose **Insert into chat**. The latest update uses the two most recent saved versions. Review and adopt agent drafts in the workbench. For a manual agent update, use **Update MD** in the workbench to copy the current document with its source links.
 
-「资料」可保存图片、PDF、代码和文本。已关联的当前对话添加文件时，点网页上的浮条即可收纳。开启「自动收录本页上传」后，20 MB 以内的文件可自动保存到该项目。更大的文件需手动确认，资料区的单文件上限为 64 MB。可尝试把文件拖入输入区，或使用下载按钮。「便利贴」用于临时想法和问题。
+**Files** keeps images, PDFs, code, and text handy. When you attach a file in a linked chat, confirm the small on-page prompt to save it. Enable **Auto-save uploads in this chat** to automatically collect supported files up to 20 MB. Larger files require confirmation, and the per-file limit is 64 MB. Try dragging a file into the composer, or download it. Use **Notes** for quick ideas and questions.
 
-搜索结果提供定位与 Reader 阅读；ChatGPT 可尝试加载更早消息后定位，其他适配目前定位已加载消息。升级后重新加载扩展、接受浏览器网站权限并刷新 AI 网页，避免旧脚本继续运行。
+After an upgrade, reload the extension, accept browser website permissions and refresh the AI pages to replace old scripts.
 
-主动插入仅加入输入框，不自动发送；已有输入草稿时保留草稿并提供复制退路。Claude、Gemini、DeepSeek、豆包、Kimi 与千问也有输入框与侧栏适配试用；其采集与原文定位限已加载消息，尚未经登录网站逐一验收。
+The composer adapters support ChatGPT and the six Beta websites. Explicit insertion fills an empty composer without sending and preserves existing drafts. The new adapters still need signed-in live-site acceptance.
 
-## 把网页方案交给 Codex
+## Hand knowledge to another AI
 
-在 Windows 的项目侧栏打开「交接 → Agent 任务」，点击「选择仓库」。在系统窗口里选中已有提交的本地 Git 仓库，ClearChat 会保存绑定，以后交办时直接使用。首次使用或升级旧版连接程序时，从侧栏下载安装器并运行一次。代码任务使用本机已登录的 Codex CLI。
+Select relevant conversations in the home library, then choose **Export for an agent** to download `atlas-sources.md`. Import the resulting Markdown into the original project.
 
-在 ChatGPT、Claude、Gemini、DeepSeek、豆包、Kimi 或千问的方案回复下点击「交给 Codex」。确认项目和方案后点击「运行任务」。任务以仓库当前提交为起点，改动保存在独立的 Git 工作树。完成后，「Agent 任务」会显示改动文件、捕获到的验证命令及其退出结果。回到原网页对话后，可以点击「带回原对话」。「采纳结论」会将你确认的文字另存为一个正文版本。
+## Backups and troubleshooting
 
-## 将项目交给其他 AI
+Download a backup in **Settings → Local data** before uninstalling, clearing data or changing extension identity. Restore replaces local knowledge. API keys are excluded.
 
-在首页对话库选择要分享的对话，点「导出给 Agent」并下载 `atlas-sources.md`。整理好的文档从原项目导入或更新。
-
-## 备份与常见问题
-
-在「设置 → 本地数据」下载本地备份。恢复会替换本机知识数据，API 密钥不在备份内。卸载或换安装目录前先备份。
-
-- **导出没有正文**：先同步或导入对话正文，再在项目里勾选对应对话。
-- 引用无法定位时，请在原项目导入，并检查文末或首行的导出标记和消息编号是否与 `atlas-sources.md` 一致。
-- **模型列表不可用**：检查服务商、地区和权限，或输入其文档中的模型 ID。
-- 导出的文件太长时，可在对话库缩小材料范围。
+- The export has no messages. Sync or import the conversation text and select the chat in the project.
+- A citation cannot be found. Import into the original project and check the export marker at the end or on the first line, and compare the message ID with `atlas-sources.md`.
+- Cannot list models: check provider, region and permissions, or enter the provider's documented exact model ID.
+- If the export is too long, select fewer conversations in the library.
