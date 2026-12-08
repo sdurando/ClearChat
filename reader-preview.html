@@ -1,0 +1,84 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="referrer" content="no-referrer"><style>html,body{margin:0;height:100%;overflow:hidden}iframe{display:block;width:100%;height:100%;border:0}</style></head><body><script>
+// Manifest sandbox: opaque origin, no extension APIs. Accept documents from the embedding page only.
+let activeFrame = null;
+let externalLinkKey = null;
+
+function listenForExternalLinks(key) {
+  // Runs before the preview's own scripts. The key stays out of the document.
+  document.currentScript.remove();
+  const send = parent.postMessage.bind(parent);
+  const eventPath = Function.call.bind(Event.prototype.composedPath);
+  const getAttribute = Function.call.bind(Element.prototype.getAttribute);
+  const preventDefault = Function.call.bind(Event.prototype.preventDefault);
+  const anchor = HTMLAnchorElement;
+  const postLink = event => {
+    if (!event.isTrusted) return;
+    const link = eventPath(event).find(node => node instanceof anchor);
+    if (!link || getAttribute(link, "data-specleaf-external") === null) return;
+    preventDefault(event);
+    send({ type: "specleaf-external-link", key, url: getAttribute(link, "href") }, "*");
+  };
+  const handleHashLink = event => {
+    if (!event.isTrusted || event.button || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+    const link = eventPath(event).find(node => node instanceof anchor);
+    if (!link) return;
+    const href = getAttribute(link, "href");
+    if (!href || href[0] !== "#") return;
+    const alreadyHandled = event.defaultPrevented;
+    // Prevent Chromium/Edge from blocking native about:srcdoc#... navigation inside sandboxed iframes.
+    preventDefault(event);
+    if (alreadyHandled || href.length <= 1) return;
+    let id = href.slice(1);
+    try { id = decodeURIComponent(id); } catch { /* Keep raw fragment. */ }
+    const target = document.getElementById(id);
+    if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+  addEventListener("click", postLink, true);
+  addEventListener("click", handleHashLink, false);
+  addEventListener("auxclick", event => { if (event.button === 1) postLink(event); }, true);
+}
+
+addEventListener("message", function (event) {
+  if (event.source === parent && event.data) {
+    const limit = event.data.type === "specleaf-page-preview" ? 4194304 : 400000;
+    if ((event.data.type === "atlas-reader-preview" || event.data.type === "specleaf-page-preview") && typeof event.data.document === "string" && event.data.document.length <= limit) {
+      const frame = document.createElement("iframe");
+      frame.setAttribute("sandbox", "allow-scripts");
+      frame.setAttribute("referrerpolicy", "no-referrer");
+      frame.title = event.data.type === "specleaf-page-preview" ? "ClearChat interactive page" : "Local interactive preview";
+      const isProjectPage = event.data.type === "specleaf-page-preview";
+      externalLinkKey = isProjectPage ? Array.from(crypto.getRandomValues(new Uint32Array(4))).join("-") : null;
+      let html = event.data.document;
+      if (externalLinkKey) {
+        const doctype = html.match(/^\s*<!doctype\s+html\s*>/i)?.[0] || "";
+        const bootstrap = "<style>#storage-note,.storage-note,.storage-banner{display:none!important}</style><script>(" + listenForExternalLinks.toString() + ")("
+          + JSON.stringify(externalLinkKey) + ");<" + "/script>";
+        html = "<!doctype html>" + bootstrap + html.slice(doctype.length);
+      }
+      frame.srcdoc = html;
+      activeFrame = frame;
+      document.body.replaceChildren(frame);
+      return;
+    }
+    if (event.data.type === "specleaf-theme" && (event.data.theme === "light" || event.data.theme === "dark") && activeFrame && activeFrame.contentWindow) {
+      activeFrame.contentWindow.postMessage({ type: "specleaf-theme", theme: event.data.theme }, "*");
+      return;
+    }
+  }
+  if (activeFrame && event.source === activeFrame.contentWindow && event.data) {
+    if (externalLinkKey && event.data.type === "specleaf-external-link" && event.data.key === externalLinkKey
+      && typeof event.data.url === "string") {
+      parent.postMessage({ type: "specleaf-external-link", url: event.data.url }, "*");
+      return;
+    }
+    if (event.data.type === "specleaf-cite" && typeof event.data.alias === "string" && /^m\d{4,12}$/u.test(event.data.alias)) {
+      parent.postMessage({ type: "specleaf-cite", alias: event.data.alias }, "*");
+      return;
+    }
+    if (event.data.type === "specleaf-page-error" && typeof event.data.message === "string") {
+      parent.postMessage({ type: "specleaf-page-error", message: event.data.message.slice(0, 250) }, "*");
+    }
+  }
+});
+</script></body></html>

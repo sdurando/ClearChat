@@ -1,0 +1,1851 @@
+{
+  "product-zh": {
+    "kind": "product",
+    "lang": "zh",
+    "pageId": "demo-localnote-product-zh",
+    "projectId": "demo-localnote",
+    "handoffMarker": "<!-- chatatlas-handoff:v1 demo-localnote -->",
+    "contexts": {
+      "m0101": {
+        "title": "产品定位、目标人群与 V1 边界",
+        "platform": "ChatGPT",
+        "question": "不要做自动入会机器人，也不要在 V1 建云端同步账号！一是入会机器人非常侵入式，很多团队反感；二是我们主打「音频与纪要完全留在本地」，一上来做云端存储就违背核心信任了。",
+        "answer": "明白，那 V1 范围收敛得非常干净：只做 macOS 与 Windows 桌面端本地体验——支持拖拽导入 MP3/M4A/WAV 与系统内录，本地离线转写，用户自带大模型 API（BYOK）生成带时间戳的纪要，并支持本地全文搜索和导出 Markdown。",
+        "turns": [
+          {
+            "field": "question",
+            "role": "user",
+            "label": "用户 · 确认或决定"
+          },
+          {
+            "field": "answer",
+            "role": "assistant",
+            "label": "AI · 边界收敛"
+          }
+        ]
+      },
+      "m0102": {
+        "title": "离线转写架构：从云端 API 转向本地 whisper.cpp",
+        "platform": "Claude",
+        "question": "这个对比很清楚。我确认放弃云端 Whisper API 主路径，正式采用本地 whisper.cpp（macOS 走 Metal，Windows 优先 CUDA 并保留 CPU 回退），转写前统一用 Silero VAD 切分语音段，避免长静音幻觉。",
+        "answer": "同意！首次启动提供 150 MB 轻量级 base 模型快速试跑，large-v3-turbo（约 800 MB）按需下载并校验 SHA-256；音频原始文件与转写字幕分目录存放，删掉大音频后文字纪要和检索索引依然保留可用。",
+        "turns": [
+          {
+            "field": "question",
+            "role": "user",
+            "label": "用户 · 确认或决定"
+          },
+          {
+            "field": "answer",
+            "role": "assistant",
+            "label": "AI · 模型引导策略"
+          }
+        ]
+      },
+      "m0103": {
+        "title": "本地存储、SQLite FTS5 检索与崩溃恢复",
+        "platform": "DeepSeek",
+        "question": "拍板：放弃「独立 JSON + SQLite」双写方案，统一采用单 SQLite（WAL 模式）+ FTS5 作为唯一事实源。实时内录时每 30 秒把音频帧和已转写分片落盘一次，闪退最多只丢 30 秒以内。",
+        "answer": "同时在 `summary_blocks` 表区分 `ai_text` 与 `user_edited_text` 两个字段：AI 重新生成纪要只能以预览或新版本对比呈现，严禁静默覆盖用户的手动编辑和批注。",
+        "turns": [
+          {
+            "field": "question",
+            "role": "user",
+            "label": "用户 · 确认或决定"
+          },
+          {
+            "field": "answer",
+            "role": "assistant",
+            "label": "AI · 编辑保护约束"
+          }
+        ]
+      },
+      "m0104": {
+        "title": "多模型摘要路由、分段预算与原声时间戳校验",
+        "platform": "Gemini",
+        "question": "确认采用「模型引用 `segment_id` + 本地程序还原毫秒时间戳」机制，绝不信任模型手写时间；并采用 15 分钟切片 Map-Reduce，支持单分片失败重试与已成功分片复用。",
+        "answer": "每片约 6,000 Token 且保留 60 秒重叠上下文，经济模型负责提取带精确 `segment_id` 的结构化要点，主模型汇总成章节纪要；API Key 仅存操作系统钥匙串，绝不写明文配置文件。",
+        "turns": [
+          {
+            "field": "question",
+            "role": "user",
+            "label": "用户 · 确认或决定"
+          },
+          {
+            "field": "answer",
+            "role": "assistant",
+            "label": "AI · 管线细节"
+          }
+        ]
+      },
+      "m0105": {
+        "title": "客户端录屏浮窗与 Obsidian / Markdown 导出",
+        "platform": "Claude",
+        "question": "我确认导出支持三种预设——「精简纪要」「完整笔记（含 YAML frontmatter 与可点击 `localnote://play` 回放链接）」「原始逐字稿（SRT / TXT）」，并支持一键写入指定 Obsidian Vault 文件夹。先别做社区模板市场，V1 内置 4 套场景模板就够了。",
+        "answer": "录音浮窗保持 320px 宽的胶囊形态，仅保留「录音时长 / 双轨电平 / 一键打标 Bookmark / 暂停结束」四个控件，打标记录精确毫秒并允许 2 秒内补一句短备注。",
+        "turns": [
+          {
+            "field": "question",
+            "role": "user",
+            "label": "用户 · 确认或决定"
+          },
+          {
+            "field": "answer",
+            "role": "assistant",
+            "label": "AI · 浮窗与导出"
+          }
+        ]
+      },
+      "m0106": {
+        "title": "开源边界与商业化定价策略讨论",
+        "platform": "ChatGPT",
+        "question": "确认开源边界：桌面端核心能力（本地录音、whisper.cpp 离线转写、SQLite 检索、BYOK 摘要与 Markdown/Obsidian 导出）永久免费且 MIT 开源。V2 端到端加密同步采用买断还是订阅先记为待决。",
+        "answer": "核心 MIT 开源能够建立最强信任，V2 再围绕跨设备 E2EE 同步、播客 RSS 自动追更与自定义声纹库验证 Pro 商业化边界。",
+        "turns": [
+          {
+            "field": "question",
+            "role": "user",
+            "label": "用户 · 确认或决定"
+          },
+          {
+            "field": "answer",
+            "role": "assistant",
+            "label": "AI · 商业化分层"
+          }
+        ]
+      },
+      "m0107": {
+        "title": "M1 内测压测数据与遗留问题清单",
+        "platform": "DeepSeek",
+        "question": "在 M2 MacBook Air（16 GB）用 Metal 跑 whisper large-v3-turbo，2 小时播客转写耗时 3 分 42 秒、峰值内存 1.85 GB；Windows RTX 4060 8 GB 耗时 1 分 58 秒；30 秒定时落盘强杀恢复 99%。多说话人分离（Pyannote +1.2 GB vs sherpa-onnx 40 MB）留到 M2 实测拍板。",
+        "answer": "同时将「老款无独显轻薄本（纯 CPU 需 ~28 分钟）自动推荐 small-q5 模型」记为 M2 硬件档位检测方案，并补充 macOS 15 ScreenCaptureKit 权限引导页。",
+        "turns": [
+          {
+            "field": "question",
+            "role": "user",
+            "label": "用户 · 实测观察"
+          },
+          {
+            "field": "answer",
+            "role": "assistant",
+            "label": "AI · 遗留项整理"
+          }
+        ]
+      }
+    },
+    "data": {
+      "kind": "product",
+      "lang": "zh",
+      "pageId": "demo-localnote-product-zh",
+      "title": "墨匣 LocalNote · 产品全景（虚构示例项目）",
+      "subtitle": "由 7 段跨平台 AI 讨论（ChatGPT / Claude / DeepSeek / Gemini）整理而成的本地优先播客与会议音频纪要桌面工具全景：点击任意节点、象限或 [1] 标号即可核对原始讨论。",
+      "subtitleCite": [
+        "m0101"
+      ],
+      "badges": [
+        "Local-First",
+        "whisper.cpp 离线转写",
+        "SQLite WAL + FTS5",
+        "核心 MIT 开源"
+      ],
+      "sectionOrder": [
+        "sec-anchors",
+        "sec-journey",
+        "sec-arch",
+        "sec-matrix",
+        "sec-deep",
+        "sec-pivots",
+        "sec-tensions",
+        "sec-next"
+      ],
+      "anchorsTitle": "三张卡片看懂 V1 定案",
+      "anchors": [
+        {
+          "label": "V1 清晰边界",
+          "title": "音频与纪要永不离机，坚决不做入会机器人",
+          "body": "聚焦 macOS / Windows 桌面端本地体验：拖拽导入与系统内录、离线转写、BYOK 摘要与 Markdown 导出；明确排除侵入式 Meeting Bot 与 V1 云存储。",
+          "status": "decided",
+          "statusText": "已拍板",
+          "cite": [
+            "m0101"
+          ]
+        },
+        {
+          "label": "端侧转写与检索",
+          "title": "whisper.cpp + Silero VAD，单 SQLite 唯一事实源",
+          "body": "M2 MacBook Air 2 小时播客实测 3 分 42 秒、RTX 4060 实测 1 分 58 秒；单 SQLite（WAL + FTS5）配合 30 秒落盘实现 99% 强杀恢复。",
+          "status": "live",
+          "statusText": "M1 已压测",
+          "cite": [
+            "m0102",
+            "m0103",
+            "m0107"
+          ]
+        },
+        {
+          "label": "防伪原声回跳",
+          "title": "模型只引 segment_id，本地还原毫秒时间戳",
+          "body": "绝不信任模型手写 `[mm:ss]`，由本地程序回查 SQLite 还原精确毫秒并支持 `localnote://play` 一键回放原声与 Obsidian 导出。",
+          "status": "decided",
+          "statusText": "硬约束",
+          "cite": [
+            "m0104",
+            "m0105"
+          ]
+        }
+      ],
+      "journey": {
+        "title": "用户如何使用墨匣 LocalNote",
+        "subtitle": "从 2 小时原始录音到可回放原声的 Obsidian 笔记，全流程音频不出本机",
+        "items": [
+          {
+            "label": "01 导入或 320px 胶囊内录",
+            "tag": "一键打标",
+            "note": "拖入 MP3/M4A/WAV 或用全局快捷键唤出 320px 录音浮窗，开会时一键打 Bookmark 重点标记，每 30 秒自动落盘防丢。",
+            "cite": [
+              "m0103",
+              "m0105"
+            ]
+          },
+          {
+            "label": "02 VAD 切段 + 本地转写",
+            "tag": "whisper.cpp",
+            "note": "Silero VAD 先剔除长静音防止幻觉复读，再调用 Metal / CUDA 跑量化模型离线转写，所有字幕写入 SQLite FTS5。",
+            "cite": [
+              "m0102",
+              "m0103"
+            ]
+          },
+          {
+            "label": "03 分段 Map-Reduce 摘要",
+            "tag": "BYOK + 防伪校时",
+            "note": "按 15 分钟切片（60 秒重叠）交给经济模型提取带 segment_id 的要点，主模型成稿，本地回查 SQLite 绑定真实毫秒时间。",
+            "cite": [
+              "m0104"
+            ]
+          },
+          {
+            "label": "04 回放原声与三模式导出",
+            "tag": "Obsidian / MD",
+            "note": "点击任意要点直接跳回原声秒数；一键输出精简纪要、含 localnote://play 的完整笔记或 SRT 原始逐字稿。",
+            "cite": [
+              "m0105"
+            ]
+          }
+        ]
+      },
+      "architecture": {
+        "title": "系统架构与数据流",
+        "subtitle": "点击节点查看模块职责与原话依据，点击路径按钮高亮端到端链路",
+        "legend": {
+          "solid": "主处理链路",
+          "dashed": "本地回查 / 恢复保护"
+        },
+        "nodes": [
+          {
+            "id": "capture",
+            "label": "音频导入 & 胶囊浮窗",
+            "sub": "MP3/M4A/WAV · 系统内录 · Bookmark",
+            "layer": 0,
+            "status": "decided",
+            "statusText": "已定案",
+            "summary": "支持文件拖入与 320px 极简录音胶囊，打标记录精确毫秒，每 30 秒异步落盘。",
+            "details": [
+              "双轨电平显示（麦克风 + 系统内录）",
+              "强杀进程后实测恢复 99% 录音与分片"
+            ],
+            "cite": [
+              "m0103",
+              "m0105",
+              "m0107"
+            ]
+          },
+          {
+            "id": "vad",
+            "label": "Silero VAD 语音切段",
+            "sub": "剔除长静音 · 断点续传分片",
+            "layer": 1,
+            "status": "live",
+            "statusText": "M1 已验",
+            "summary": "先按静音切段，彻底消除 Whisper 在长静音处出现的幻觉复读，并支持分片断点续传。",
+            "details": [
+              "把 2 小时播客切为可并发短段",
+              "异常中断后无需从头转写"
+            ],
+            "cite": [
+              "m0102"
+            ]
+          },
+          {
+            "id": "whisper",
+            "label": "本地 whisper.cpp 引擎",
+            "sub": "Metal · CUDA · CPU 回退",
+            "layer": 1,
+            "status": "live",
+            "statusText": "M1 已压测",
+            "summary": "默认内置 150 MB 轻量模型快速体验，按需下载 SHA-256 校验的 large-v3-turbo 量化模型。",
+            "details": [
+              "M2 Air 2h 耗时 3m42s / 峰值 1.85 GB",
+              "RTX 4060 2h 耗时 1m58s"
+            ],
+            "cite": [
+              "m0102",
+              "m0107"
+            ]
+          },
+          {
+            "id": "sqlite",
+            "label": "单 SQLite (WAL) + FTS5",
+            "sub": "segments · summary_blocks",
+            "layer": 2,
+            "status": "decided",
+            "statusText": "唯一事实源",
+            "summary": "统一存放字幕毫秒段落、AI 摘要与用户手动批注，并隔离 ai_text 与 user_edited_text。",
+            "details": [
+              "FTS5 trigram 毫秒级全局全文检索",
+              "重跑摘要绝不静默覆盖用户编辑"
+            ],
+            "cite": [
+              "m0103"
+            ]
+          },
+          {
+            "id": "llm",
+            "label": "BYOK 分段 Map-Reduce",
+            "sub": "15 分钟切片 · segment_id 校时",
+            "layer": 2,
+            "status": "decided",
+            "statusText": "已定案",
+            "summary": "经济模型提取带 segment_id 要点、主模型汇总章节，单分片超时独立重试不浪费已完成进度。",
+            "details": [
+              "API Key 仅存操作系统钥匙串",
+              "本地校验拦截缺时间戳与越界跳转"
+            ],
+            "cite": [
+              "m0104"
+            ]
+          },
+          {
+            "id": "export",
+            "label": "原声回放 & Obsidian 导出",
+            "sub": "精简 / 完整笔记 / SRT 逐字稿",
+            "layer": 3,
+            "status": "decided",
+            "statusText": "V1 必含",
+            "summary": "支持一键写入 Obsidian Vault，完整笔记附 YAML frontmatter 与 localnote://play 原声链接。",
+            "details": [
+              "内置 4 套场景模板 + 本地编辑",
+              "删除大音频文件后文字纪要与检索仍可用"
+            ],
+            "cite": [
+              "m0102",
+              "m0105"
+            ]
+          }
+        ],
+        "edges": [
+          {
+            "from": "capture",
+            "to": "vad",
+            "label": "30s 落盘音频",
+            "style": "solid"
+          },
+          {
+            "from": "vad",
+            "to": "whisper",
+            "label": "语音分段",
+            "style": "solid"
+          },
+          {
+            "from": "whisper",
+            "to": "sqlite",
+            "label": "写入毫秒字幕",
+            "style": "solid"
+          },
+          {
+            "from": "sqlite",
+            "to": "llm",
+            "label": "15m 切片 + segment_id",
+            "style": "solid"
+          },
+          {
+            "from": "llm",
+            "to": "export",
+            "label": "结构化纪要",
+            "style": "solid"
+          },
+          {
+            "from": "export",
+            "to": "sqlite",
+            "label": "回查毫秒原声",
+            "style": "dashed"
+          }
+        ],
+        "routes": [
+          {
+            "id": "r-audio",
+            "label": "离线转写主链路",
+            "nodes": [
+              "capture",
+              "vad",
+              "whisper",
+              "sqlite"
+            ]
+          },
+          {
+            "id": "r-cite",
+            "label": "摘要与原声防伪闭环",
+            "nodes": [
+              "sqlite",
+              "llm",
+              "export"
+            ]
+          }
+        ]
+      },
+      "matrix": {
+        "title": "定位象限与转写路线对比",
+        "subtitle": "点击图上定位点或紧凑标签查看各类工具在本地隐私与可验证纪要上的差异",
+        "xAxis": [
+          "云端上传 / 侵入式入会",
+          "本地离线 / 隐私自主"
+        ],
+        "yAxis": [
+          "纯转写逐字稿",
+          "可回跳原声的结构化纪要"
+        ],
+        "quadrantPoints": [
+          {
+            "id": "localnote",
+            "name": "墨匣 LocalNote",
+            "x": 86,
+            "y": 86,
+            "highlight": true,
+            "note": "音频永不离机 + whisper.cpp 端侧加速 + segment_id 毫秒校时 + Obsidian 无缝导出。",
+            "cite": [
+              "m0101",
+              "m0102",
+              "m0104"
+            ]
+          },
+          {
+            "id": "cloud-bot",
+            "name": "云端 AI 会议助手",
+            "x": 20,
+            "y": 72,
+            "note": "摘要体验成熟，但需要上传完整录音甚至拉机器人进会，无法满足内部评审与隐私需求。",
+            "cite": [
+              "m0101"
+            ]
+          },
+          {
+            "id": "webgpu",
+            "name": "浏览器 WebGPU 转写",
+            "x": 78,
+            "y": 28,
+            "note": "无需安装且本地运行，但 2 小时音频需 18–25 分钟且易触发浏览器内存崩溃。",
+            "cite": [
+              "m0102"
+            ]
+          },
+          {
+            "id": "recorder",
+            "name": "传统录音笔 / 逐字稿",
+            "x": 34,
+            "y": 24,
+            "note": "仅输出大段无结构文本，缺乏跨期 FTS5 检索与防伪时间戳纪要能力。",
+            "cite": [
+              "m0101",
+              "m0103"
+            ]
+          }
+        ],
+        "columns": [
+          {
+            "id": "c1",
+            "name": "2 小时播客耗时"
+          },
+          {
+            "id": "c2",
+            "name": "隐私与离线"
+          },
+          {
+            "id": "c3",
+            "name": "最终结论"
+          }
+        ],
+        "rows": [
+          {
+            "label": "本地 whisper.cpp (Metal/CUDA)",
+            "values": [
+              "1m58s – 3m42s",
+              "音频永不离机",
+              "确认为 V1 主引擎"
+            ],
+            "cite": [
+              "m0102",
+              "m0107"
+            ]
+          },
+          {
+            "label": "云端 Whisper API",
+            "values": [
+              "约 1–2 分钟",
+              "需上传整段音频",
+              "放弃主路径"
+            ],
+            "cite": [
+              "m0102"
+            ]
+          },
+          {
+            "label": "浏览器 WebGPU Whisper",
+            "values": [
+              "约 18–25 分钟",
+              "本地但易内存溢出",
+              "仅作短音频参考"
+            ],
+            "cite": [
+              "m0102"
+            ]
+          }
+        ]
+      },
+      "deepDives": {
+        "title": "M1 实测基准与时间戳校验规则",
+        "tabs": [
+          {
+            "id": "bench",
+            "label": "M1 端侧压测耗时",
+            "summary": "同一段 2 小时中文技术播客（whisper large-v3-turbo 量化版）在四种硬件/路线下的实测耗时对比（越短越快）：",
+            "cite": [
+              "m0102",
+              "m0107"
+            ],
+            "blocks": [
+              {
+                "type": "barChart",
+                "title": "2 小时播客转写耗时对比（分钟）",
+                "unit": "分钟",
+                "bars": [
+                  {
+                    "label": "Windows RTX 4060 (8 GB · CUDA)",
+                    "value": 1.97,
+                    "tag": "最快 · M1 实测",
+                    "note": "1 分 58 秒完成，显存占用平稳",
+                    "cite": [
+                      "m0107"
+                    ]
+                  },
+                  {
+                    "label": "M2 MacBook Air (16 GB · Metal)",
+                    "value": 3.7,
+                    "tag": "主力推荐 · M1 实测",
+                    "note": "3 分 42 秒完成，峰值内存 1.85 GB",
+                    "cite": [
+                      "m0107"
+                    ]
+                  },
+                  {
+                    "label": "浏览器 WebGPU Whisper",
+                    "value": 21.5,
+                    "tag": "已排除",
+                    "note": "18–25 分钟且长音频极易 OOM 崩溃",
+                    "cite": [
+                      "m0102"
+                    ]
+                  },
+                  {
+                    "label": "老款无独显轻薄本（纯 CPU）",
+                    "value": 28,
+                    "tag": "M2 优化项",
+                    "note": "M2 计划按硬件档位自动推荐 small-q5 模型",
+                    "cite": [
+                      "m0107"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "guardrails",
+            "label": "时间戳防伪与异常恢复",
+            "summary": "本地程序对模型返回结果执行四类硬校验，确保任何一条纪要都不会出现虚假跳转：",
+            "cite": [
+              "m0104"
+            ],
+            "blocks": [
+              {
+                "type": "table",
+                "title": "本地四类异常处理规则",
+                "headers": [
+                  "异常场景",
+                  "本地校验动作",
+                  "界面与恢复路径"
+                ],
+                "rows": [
+                  {
+                    "cells": [
+                      "摘要缺少引用锚点",
+                      "标为待核对，绝不伪造时间",
+                      "浅黄「未绑定原声」提示，点击展开分段全文"
+                    ],
+                    "cite": [
+                      "m0104"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      "时间戳超出音频范围",
+                      "拦截无效跳转并回退段首",
+                      "高亮偏移分段并允许手动点击字幕重绑"
+                    ],
+                    "cite": [
+                      "m0104"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      "某 15 分钟分片超时",
+                      "仅重试失败分片，复用已完成分片",
+                      "进度条提示「已保留 N-1 段」，一键重试或换模型"
+                    ],
+                    "cite": [
+                      "m0104"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      "全部校验通过",
+                      "写入 SQLite 并刷新 FTS5 索引",
+                      "要点旁显示可点击毫秒原声链接，点击即播"
+                    ],
+                    "cite": [
+                      "m0104"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "pivotsTitle": "三次关键架构转向",
+      "pivotsDefaultOpen": "first",
+      "pivots": [
+        {
+          "id": "p1",
+          "step": "转向 01",
+          "title": "从云端 Whisper API 全面转向本地 whisper.cpp + Silero VAD",
+          "status": "live",
+          "statusText": "M1 已实测",
+          "oldAssumption": "早期原型为了图省事，直接把 M4A 切片上传到云端 Whisper API 转写。",
+          "painPoint": "2 小时播客要切 6 片等待上传、高频用户账单失控，且内部评审会录音根本不敢传云端。",
+          "decision": "正式采用本地 whisper.cpp（Metal / CUDA + CPU 回退），转写前先跑 Silero VAD 切分语音段防静音幻觉，首次启动提供 150 MB 轻量模型。",
+          "takeaway": "M2 Air 3 分 42 秒跑完 2 小时音频，既守住隐私底线又把边际 API 成本归零。",
+          "cite": [
+            "m0102",
+            "m0107"
+          ]
+        },
+        {
+          "id": "p2",
+          "step": "转向 02",
+          "title": "从「独立 JSON + SQLite 双写」合并为单 SQLite（WAL）+ FTS5",
+          "status": "decided",
+          "statusText": "已拍板",
+          "oldAssumption": "早期把每期字幕存成独立 JSON 文件，只在 SQLite 里存列表元数据。",
+          "painPoint": "改标题、删字幕或程序闪退后两份存储频繁脱节，跨期全文搜索也很卡顿。",
+          "decision": "全部元数据、字幕段落与摘要块收敛到单 SQLite（WAL）+ FTS5，实时内录每 30 秒落盘，并在表结构中隔离 AI 草稿与用户手动编辑。",
+          "takeaway": "强杀进程恢复率达 99%，重跑摘要再也不会静默覆盖用户亲手改过的笔记。",
+          "cite": [
+            "m0103",
+            "m0107"
+          ]
+        },
+        {
+          "id": "p3",
+          "step": "转向 03",
+          "title": "禁止模型手写 [mm:ss]，改为引用 segment_id 本地还原时间戳",
+          "status": "decided",
+          "statusText": "硬约束",
+          "oldAssumption": "让大模型读完 3 万字逐字稿后直接在摘要里输出 `[42:15]` 时间戳。",
+          "painPoint": "长文本中间遗漏细节、模型经常瞎编不存在的时间点，且单次调用超时全盘作废。",
+          "decision": "改为 15 分钟切片 Map-Reduce，模型只输出真实 `segment_id`，本地回查 SQLite 还原毫秒时间并支持单分片重试。",
+          "takeaway": "彻底消灭幻觉时间戳，点击任意纪要都能精准回放对应原声。",
+          "cite": [
+            "m0104"
+          ]
+        }
+      ],
+      "tensionsTitle": "尚未拍板的核心权衡（M2 / V2 待决）",
+      "tensions": [
+        {
+          "id": "t1",
+          "title": "多说话人分离选型：Pyannote vs sherpa-onnx",
+          "status": "open",
+          "statusText": "M2 待评测",
+          "optionA": {
+            "label": "方案 A · Pyannote",
+            "summary": "多人抢话重叠场景准确率最高，但打包需携带完整 Python 运行时。",
+            "points": [
+              "分离准确率领先",
+              "安装包体积暴增 +1.2 GB"
+            ]
+          },
+          "optionB": {
+            "label": "方案 B · sherpa-onnx",
+            "summary": "端侧体积极轻（约 40 MB），无 Python 依赖，但中文抢话场景误判率略高。",
+            "points": [
+              "仅约 40 MB 极速分发",
+              "重叠说话场景需进一步调优"
+            ]
+          },
+          "verdict": "保留为待决问题：M2 安排专项中文多人会议对比评测后再拍板，不阻塞 V1 发布。",
+          "cite": [
+            "m0107"
+          ]
+        },
+        {
+          "id": "t2",
+          "title": "V2 商业化形式：个人买断 Pro vs 订阅制",
+          "status": "open",
+          "statusText": "V2 待决",
+          "optionA": {
+            "label": "方案 A · 个人买断制 Pro",
+            "summary": "契合本地优先用户心理预期，适合一次性解锁 RSS 追更与声纹库等本地增强。",
+            "points": [
+              "无月费焦虑、转化直观",
+              "跨设备中继同步有持续带宽成本"
+            ]
+          },
+          "optionB": {
+            "label": "方案 B · 订阅制 / 团队空间",
+            "summary": "更适合覆盖跨设备端到端加密同步中继与团队共享知识空间维护成本。",
+            "points": [
+              "收入可持续",
+              "个人用户对订阅敏感"
+            ]
+          },
+          "verdict": "核心桌面端永久 MIT 开源免费已拍板；V2 收费形式待 V1 验证真实留存后再定。",
+          "cite": [
+            "m0106"
+          ]
+        }
+      ],
+      "nextSteps": [
+        "M2 开展 Pyannote vs sherpa-onnx 中文抢话实测对比，决定多说话人分离路线。",
+        "落地无独显轻薄本硬件档位自动检测（内存 ≤ 8 GB 自动推荐 small-q5，允许手动切换）。",
+        "补充 macOS 15 ScreenCaptureKit 系统录音权限月度重弹窗清晰引导页。",
+        "确定 iOS 端录音同步方式（局域网扫码传输 vs iCloud Drive 文件夹监听）。"
+      ]
+    }
+  },
+  "product-en": {
+    "kind": "product",
+    "lang": "en",
+    "pageId": "demo-localnote-product-en",
+    "projectId": "demo-localnote",
+    "handoffMarker": "<!-- chatatlas-handoff:v1 demo-localnote -->",
+    "contexts": {
+      "m0101": {
+        "title": "Product positioning, audience & V1 scope",
+        "platform": "ChatGPT",
+        "question": "No meeting bots and no cloud sync accounts in V1! Meeting bots are intrusive, and our entire trust model is 'audio and notes stay on your machine'.",
+        "answer": "Confirmed V1 scope: macOS and Windows desktop only—local MP3/M4A/WAV import and system loopback capture, offline transcription, BYOK LLM summaries with timestamps, SQLite search, and Markdown export.",
+        "turns": [
+          {
+            "field": "question",
+            "role": "user",
+            "label": "User · Decision"
+          },
+          {
+            "field": "answer",
+            "role": "assistant",
+            "label": "AI · Scope lock"
+          }
+        ]
+      },
+      "m0102": {
+        "title": "Offline transcription: moving from cloud API to local whisper.cpp",
+        "platform": "Claude",
+        "question": "Officially dropping the cloud Whisper API as our primary path and adopting local whisper.cpp (Metal on macOS, CUDA with CPU fallback on Windows), with Silero VAD segmentation beforehand.",
+        "answer": "Ship a lightweight 150 MB starter model on first launch, download quantized large-v3-turbo (~800 MB) on demand with SHA-256 verification, and keep raw audio separate from transcripts.",
+        "turns": [
+          {
+            "field": "question",
+            "role": "user",
+            "label": "User · Decision"
+          },
+          {
+            "field": "answer",
+            "role": "assistant",
+            "label": "AI · Model onboarding"
+          }
+        ]
+      },
+      "m0103": {
+        "title": "Local storage, SQLite FTS5 search & crash recovery",
+        "platform": "DeepSeek",
+        "question": "Drop dual JSON + SQLite writes and standardize on a single SQLite (WAL mode) + FTS5 database. Flush audio frames and transcript chunks every 30 seconds so crashes never lose more than 30 seconds.",
+        "answer": "Separate `ai_text` and `user_edited_text` in `summary_blocks` so regenerating summaries shows a diff preview and never silently overwrites manual edits.",
+        "turns": [
+          {
+            "field": "question",
+            "role": "user",
+            "label": "User · Decision"
+          },
+          {
+            "field": "answer",
+            "role": "assistant",
+            "label": "AI · Edit protection"
+          }
+        ]
+      },
+      "m0104": {
+        "title": "Multi-model routing, chunk budgets & timestamp verification",
+        "platform": "Gemini",
+        "question": "Confirmed: 'model cites `segment_id` + local code resolves millisecond timestamps'—never trust LLM-typed times—and run 15-minute chunked map-reduce with per-chunk retry and reuse.",
+        "answer": "Use ~6,000-token chunks with 60s overlap; economy models extract cited points while the primary model synthesizes chapters. Keep API keys strictly inside the OS keychain.",
+        "turns": [
+          {
+            "field": "question",
+            "role": "user",
+            "label": "User · Decision"
+          },
+          {
+            "field": "answer",
+            "role": "assistant",
+            "label": "AI · Pipeline guardrails"
+          }
+        ]
+      },
+      "m0105": {
+        "title": "Floating recorder UI & Obsidian / Markdown export",
+        "platform": "Claude",
+        "question": "Confirmed three export presets—Clean Brief, Full Note (YAML frontmatter + clickable `localnote://play` links), and Raw Transcript (SRT/TXT)—plus one-click Obsidian Vault save. Skip community template marketplace in V1.",
+        "answer": "Keep the floating recorder a minimal 320px pill with timer, dual-channel meter, one-click Bookmark, and Pause/Stop.",
+        "turns": [
+          {
+            "field": "question",
+            "role": "user",
+            "label": "User · Decision"
+          },
+          {
+            "field": "answer",
+            "role": "assistant",
+            "label": "AI · Client & Export"
+          }
+        ]
+      },
+      "m0106": {
+        "title": "Open-source boundary & monetization discussion",
+        "platform": "ChatGPT",
+        "question": "Core desktop features (capture, whisper.cpp offline transcription, SQLite search, BYOK summaries, Markdown/Obsidian export) stay free and MIT open-source forever. V2 Pro pricing stays open until V1 retention is validated.",
+        "answer": "MIT open-source core builds deep trust for private meetings; V2 can validate optional Pro value around E2EE multi-device sync, RSS auto-fetch, and voiceprints.",
+        "turns": [
+          {
+            "field": "question",
+            "role": "user",
+            "label": "User · Decision"
+          },
+          {
+            "field": "answer",
+            "role": "assistant",
+            "label": "AI · Boundary"
+          }
+        ]
+      },
+      "m0107": {
+        "title": "M1 internal benchmark results & open issues",
+        "platform": "DeepSeek",
+        "question": "M1 benchmarks on a 2-hour podcast: M2 MacBook Air (Metal, large-v3-turbo) took 3m42s / 1.85 GB peak RAM; Windows RTX 4060 took 1m58s; 30s disk flush recovered 99% after forced kill. Speaker diarization (Pyannote +1.2 GB vs sherpa-onnx 40 MB) stays open for M2.",
+        "answer": "Track hardware-tier auto-recommendation (small-q5 on CPU-only ≤ 8 GB laptops where large-v3-turbo takes ~28 min) and macOS 15 ScreenCaptureKit onboarding for M2.",
+        "turns": [
+          {
+            "field": "question",
+            "role": "user",
+            "label": "User · Observation"
+          },
+          {
+            "field": "answer",
+            "role": "assistant",
+            "label": "AI · M2 backlog"
+          }
+        ]
+      }
+    },
+    "data": {
+      "kind": "product",
+      "lang": "en",
+      "pageId": "demo-localnote-product-en",
+      "title": "LocalNote · Product Panorama (Sample Project)",
+      "subtitle": "Synthesized from 7 multi-platform AI discussions (ChatGPT, Claude, DeepSeek, Gemini) for a local-first podcast & meeting notes desktop app—click any node, quadrant point, or [1] citation to verify the original quote.",
+      "subtitleCite": [
+        "m0101"
+      ],
+      "badges": [
+        "Local-First",
+        "whisper.cpp Offline",
+        "SQLite WAL + FTS5",
+        "MIT Core"
+      ],
+      "sectionOrder": [
+        "sec-anchors",
+        "sec-journey",
+        "sec-arch",
+        "sec-matrix",
+        "sec-deep",
+        "sec-pivots",
+        "sec-tensions",
+        "sec-next"
+      ],
+      "anchorsTitle": "V1 Decisions in Three Cards",
+      "anchors": [
+        {
+          "label": "V1 Scope",
+          "title": "Audio never leaves your machine—zero meeting bots",
+          "body": "Focused macOS & Windows desktop workflow: local import & system loopback capture, offline transcription, BYOK summaries, and Markdown export. Explicitly no meeting bots or V1 cloud sync.",
+          "status": "decided",
+          "statusText": "Decided",
+          "cite": [
+            "m0101"
+          ]
+        },
+        {
+          "label": "Local Engine & DB",
+          "title": "whisper.cpp + Silero VAD into one SQLite WAL + FTS5 DB",
+          "body": "2-hour podcast transcribed in 3m42s on M2 MacBook Air and 1m58s on RTX 4060; 30-second disk flushing recovered 99% of content under forced-kill tests.",
+          "status": "live",
+          "statusText": "M1 Benchmarked",
+          "cite": [
+            "m0102",
+            "m0103",
+            "m0107"
+          ]
+        },
+        {
+          "label": "Zero-Hallucination Audio Jump",
+          "title": "Models cite segment_id; local code resolves milliseconds",
+          "body": "Never trust LLM-typed `[mm:ss]` strings—resolve exact millisecond playback offsets locally from SQLite and export clickable `localnote://play` links straight to Obsidian.",
+          "status": "decided",
+          "statusText": "Hard Rule",
+          "cite": [
+            "m0104",
+            "m0105"
+          ]
+        }
+      ],
+      "journey": {
+        "title": "How LocalNote Works",
+        "subtitle": "From a 2-hour recording to millisecond-linked Obsidian notes without uploading a single byte of audio",
+        "items": [
+          {
+            "label": "01 Drop Audio or 320px Pill",
+            "tag": "One-Click Bookmark",
+            "note": "Import MP3/M4A/WAV or toggle the minimal 320px floating bar for system audio capture with instant Bookmarking and 30s crash-safe flushes.",
+            "cite": [
+              "m0103",
+              "m0105"
+            ]
+          },
+          {
+            "label": "02 Silero VAD + whisper.cpp",
+            "tag": "Offline GPU/NPU",
+            "note": "Segment silence first to eliminate Whisper hallucination loops, then transcribe locally on Metal/CUDA straight into SQLite FTS5.",
+            "cite": [
+              "m0102",
+              "m0103"
+            ]
+          },
+          {
+            "label": "03 Chunked Map-Reduce",
+            "tag": "BYOK + segment_id",
+            "note": "Slice into 15-minute chunks with 60s overlap; economy models extract cited points while the primary model drafts chapters with verified timestamps.",
+            "cite": [
+              "m0104"
+            ]
+          },
+          {
+            "label": "04 Jump to Audio & Export",
+            "tag": "Obsidian / MD / SRT",
+            "note": "Click any bullet to replay that exact second, or export Clean Brief, Full Note with YAML & localnote://play links, or raw SRT transcripts.",
+            "cite": [
+              "m0105"
+            ]
+          }
+        ]
+      },
+      "architecture": {
+        "title": "System Architecture & Data Flow",
+        "subtitle": "Click any node to inspect details and quotes, or highlight end-to-end routes below",
+        "legend": {
+          "solid": "Primary pipeline",
+          "dashed": "Local timestamp lookup"
+        },
+        "nodes": [
+          {
+            "id": "capture",
+            "label": "Import & 320px Floating Pill",
+            "sub": "MP3/M4A/WAV · Loopback · Bookmark",
+            "layer": 0,
+            "status": "decided",
+            "statusText": "Decided",
+            "summary": "Drag-and-drop import plus a distraction-free 320px capsule bar with 30-second disk flushing.",
+            "details": [
+              "Dual-channel mic + system audio meter",
+              "99% crash recovery under forced kill tests"
+            ],
+            "cite": [
+              "m0103",
+              "m0105",
+              "m0107"
+            ]
+          },
+          {
+            "id": "vad",
+            "label": "Silero VAD Segmentation",
+            "sub": "Silence Split · Resumable Chunks",
+            "layer": 1,
+            "status": "live",
+            "statusText": "M1 Verified",
+            "summary": "Splits speech prior to transcription to stop silence hallucinations and enable chunked resume.",
+            "details": [
+              "Turns 2-hour audio into resumable short segments",
+              "Survives mid-run interruption cleanly"
+            ],
+            "cite": [
+              "m0102"
+            ]
+          },
+          {
+            "id": "whisper",
+            "label": "Local whisper.cpp Engine",
+            "sub": "Metal · CUDA · CPU Fallback",
+            "layer": 1,
+            "status": "live",
+            "statusText": "Benchmarked",
+            "summary": "150 MB starter model on first launch; quantized large-v3-turbo downloaded on demand with SHA-256 verification.",
+            "details": [
+              "M2 Air: 3m42s / 1.85 GB peak RAM",
+              "RTX 4060: 1m58s"
+            ],
+            "cite": [
+              "m0102",
+              "m0107"
+            ]
+          },
+          {
+            "id": "sqlite",
+            "label": "Single SQLite (WAL) + FTS5",
+            "sub": "segments · summary_blocks",
+            "layer": 2,
+            "status": "decided",
+            "statusText": "Sole Source",
+            "summary": "Stores millisecond segments, summaries, and personal edits in one DB while separating ai_text from user_edited_text.",
+            "details": [
+              "Instant trigram FTS5 search",
+              "Regeneration previews diffs—never overwrites manual edits"
+            ],
+            "cite": [
+              "m0103"
+            ]
+          },
+          {
+            "id": "llm",
+            "label": "BYOK Map-Reduce & Guardrails",
+            "sub": "15-min Chunks · segment_id Check",
+            "layer": 2,
+            "status": "decided",
+            "statusText": "Decided",
+            "summary": "Economy model extracts cited facts per chunk, primary model synthesizes chapters, and failed chunks retry independently.",
+            "details": [
+              "API keys stored strictly in OS keychain",
+              "Blocks fabricated or out-of-range timestamps"
+            ],
+            "cite": [
+              "m0104"
+            ]
+          },
+          {
+            "id": "export",
+            "label": "Playback & Obsidian Export",
+            "sub": "Brief / Full Note / SRT",
+            "layer": 3,
+            "status": "decided",
+            "statusText": "V1 Core",
+            "summary": "One-click save into an Obsidian Vault with YAML frontmatter and clickable localnote://play links.",
+            "details": [
+              "4 built-in templates + local customization",
+              "Notes remain searchable even after deleting raw audio"
+            ],
+            "cite": [
+              "m0102",
+              "m0105"
+            ]
+          }
+        ],
+        "edges": [
+          {
+            "from": "capture",
+            "to": "vad",
+            "label": "30s flushed audio",
+            "style": "solid"
+          },
+          {
+            "from": "vad",
+            "to": "whisper",
+            "label": "Speech chunks",
+            "style": "solid"
+          },
+          {
+            "from": "whisper",
+            "to": "sqlite",
+            "label": "Millisecond rows",
+            "style": "solid"
+          },
+          {
+            "from": "sqlite",
+            "to": "llm",
+            "label": "15m slices + IDs",
+            "style": "solid"
+          },
+          {
+            "from": "llm",
+            "to": "export",
+            "label": "Cited summary",
+            "style": "solid"
+          },
+          {
+            "from": "export",
+            "to": "sqlite",
+            "label": "Resolve audio ms",
+            "style": "dashed"
+          }
+        ],
+        "routes": [
+          {
+            "id": "r-audio",
+            "label": "Offline Transcription Flow",
+            "nodes": [
+              "capture",
+              "vad",
+              "whisper",
+              "sqlite"
+            ]
+          },
+          {
+            "id": "r-cite",
+            "label": "Citation Verification Loop",
+            "nodes": [
+              "sqlite",
+              "llm",
+              "export"
+            ]
+          }
+        ]
+      },
+      "matrix": {
+        "title": "Positioning Quadrant & Engine Trade-Offs",
+        "subtitle": "Click any point on the canvas or chip below to compare privacy and verifiable summaries",
+        "xAxis": [
+          "Cloud upload / intrusive bot",
+          "Local offline / full privacy"
+        ],
+        "yAxis": [
+          "Raw transcript dump",
+          "Audio-linked decision notes"
+        ],
+        "quadrantPoints": [
+          {
+            "id": "localnote",
+            "name": "LocalNote",
+            "x": 86,
+            "y": 86,
+            "highlight": true,
+            "note": "Offline whisper.cpp + SQLite WAL/FTS5 + segment_id millisecond jump + Obsidian export.",
+            "cite": [
+              "m0101",
+              "m0102",
+              "m0104"
+            ]
+          },
+          {
+            "id": "cloud-bot",
+            "name": "Cloud Meeting Bots",
+            "x": 20,
+            "y": 72,
+            "note": "Polished summaries, but uploads private audio and joins calls as an intrusive bot.",
+            "cite": [
+              "m0101"
+            ]
+          },
+          {
+            "id": "webgpu",
+            "name": "Browser WebGPU Tools",
+            "x": 78,
+            "y": 28,
+            "note": "Zero install and local, but takes 18–25 min on 2-hour audio and hits tab memory crashes.",
+            "cite": [
+              "m0102"
+            ]
+          },
+          {
+            "id": "recorder",
+            "name": "Plain Recorders / Transcripts",
+            "x": 34,
+            "y": 24,
+            "note": "Dumps flat text with no cross-recording FTS5 search or verified summary links.",
+            "cite": [
+              "m0101",
+              "m0103"
+            ]
+          }
+        ],
+        "columns": [
+          {
+            "id": "c1",
+            "name": "2-Hour Podcast Time"
+          },
+          {
+            "id": "c2",
+            "name": "Privacy & Offline"
+          },
+          {
+            "id": "c3",
+            "name": "Decision"
+          }
+        ],
+        "rows": [
+          {
+            "label": "Local whisper.cpp (Metal/CUDA)",
+            "values": [
+              "1m58s – 3m42s",
+              "Audio never leaves device",
+              "Confirmed V1 engine"
+            ],
+            "cite": [
+              "m0102",
+              "m0107"
+            ]
+          },
+          {
+            "label": "Cloud Whisper API",
+            "values": [
+              "~1–2 min",
+              "Uploads full audio",
+              "Dropped as primary"
+            ],
+            "cite": [
+              "m0102"
+            ]
+          },
+          {
+            "label": "Browser WebGPU Whisper",
+            "values": [
+              "~18–25 min",
+              "Local, OOM-prone",
+              "Short clips only"
+            ],
+            "cite": [
+              "m0102"
+            ]
+          }
+        ]
+      },
+      "deepDives": {
+        "title": "M1 Benchmarks & Timestamp Guardrails",
+        "tabs": [
+          {
+            "id": "bench",
+            "label": "M1 Transcription Benchmarks",
+            "summary": "Measured transcription time for the same 2-hour podcast (quantized whisper large-v3-turbo; lower is faster):",
+            "cite": [
+              "m0102",
+              "m0107"
+            ],
+            "blocks": [
+              {
+                "type": "barChart",
+                "title": "2-Hour Podcast Transcription Time (minutes)",
+                "unit": "min",
+                "bars": [
+                  {
+                    "label": "Windows RTX 4060 (8 GB · CUDA)",
+                    "value": 1.97,
+                    "tag": "Fastest · M1",
+                    "note": "1m58s total runtime",
+                    "cite": [
+                      "m0107"
+                    ]
+                  },
+                  {
+                    "label": "M2 MacBook Air (16 GB · Metal)",
+                    "value": 3.7,
+                    "tag": "Target Baseline · M1",
+                    "note": "3m42s total, 1.85 GB peak RAM",
+                    "cite": [
+                      "m0107"
+                    ]
+                  },
+                  {
+                    "label": "Browser WebGPU Whisper",
+                    "value": 21.5,
+                    "tag": "Rejected",
+                    "note": "18–25 min and frequent tab OOMs",
+                    "cite": [
+                      "m0102"
+                    ]
+                  },
+                  {
+                    "label": "Older CPU-Only Laptop",
+                    "value": 28,
+                    "tag": "M2 Auto-Tier",
+                    "note": "M2 will recommend small-q5 automatically",
+                    "cite": [
+                      "m0107"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "guardrails",
+            "label": "Timestamp Validation Rules",
+            "summary": "Four deterministic local checks prevent hallucinated jumps and wasted retries:",
+            "cite": [
+              "m0104"
+            ],
+            "blocks": [
+              {
+                "type": "table",
+                "title": "Local Citation Guardrails",
+                "headers": [
+                  "Edge Case",
+                  "Local Validation",
+                  "UI & Recovery"
+                ],
+                "rows": [
+                  {
+                    "cells": [
+                      "Missing segment_id",
+                      "Mark unverified; never fabricate time",
+                      "Subtle amber badge linking to parent chunk"
+                    ],
+                    "cite": [
+                      "m0104"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      "Out-of-range offset",
+                      "Block bad seek; fall back to chunk start",
+                      "Highlight chunk and allow manual subtitle rebind"
+                    ],
+                    "cite": [
+                      "m0104"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      "Single 15-min chunk timeout",
+                      "Retry only failed chunk; reuse completed",
+                      "Progress bar keeps N-1 chunks with one-click retry"
+                    ],
+                    "cite": [
+                      "m0104"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      "All checks pass",
+                      "Commit to SQLite & refresh FTS5",
+                      "Clickable millisecond timestamp jumps straight to audio"
+                    ],
+                    "cite": [
+                      "m0104"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "pivotsTitle": "Three Key Architecture Pivots",
+      "pivotsDefaultOpen": "first",
+      "pivots": [
+        {
+          "id": "p1",
+          "step": "Pivot 01",
+          "title": "Moving from Cloud Whisper API to local whisper.cpp + Silero VAD",
+          "status": "live",
+          "statusText": "M1 Verified",
+          "oldAssumption": "Prototype sliced M4A files and uploaded them to OpenAI's Whisper API for speed.",
+          "painPoint": "Uploading 6 slices per podcast hurt privacy for internal reviews and scaled poorly on per-minute billing.",
+          "decision": "Standardized on local whisper.cpp (Metal/CUDA + CPU fallback) preceded by Silero VAD segmentation and a 150 MB starter model.",
+          "takeaway": "3m42s on M2 Air with zero cloud uploads and zero transcription API cost.",
+          "cite": [
+            "m0102",
+            "m0107"
+          ]
+        },
+        {
+          "id": "p2",
+          "step": "Pivot 02",
+          "title": "Consolidating dual JSON + SQLite writes into one SQLite (WAL) + FTS5 DB",
+          "status": "decided",
+          "statusText": "Decided",
+          "oldAssumption": "Saved transcripts as separate JSON files alongside SQLite metadata rows.",
+          "painPoint": "Renames, edits, and crashes caused frequent drift and sluggish global search.",
+          "decision": "Unified everything into SQLite WAL + FTS5, added 30s live disk flushes, and separated ai_text from user_edited_text.",
+          "takeaway": "99% forced-kill recovery and zero silent overwrites of personal edits.",
+          "cite": [
+            "m0103",
+            "m0107"
+          ]
+        },
+        {
+          "id": "p3",
+          "step": "Pivot 03",
+          "title": "Replacing LLM-written [mm:ss] timestamps with segment_id lookup",
+          "status": "decided",
+          "statusText": "Hard Rule",
+          "oldAssumption": "Asked the LLM to write `[42:15]` timestamps directly over a 30k-word transcript.",
+          "painPoint": "Hallucinated timestamps, missed middle details, and lost progress on timeouts.",
+          "decision": "15-minute chunked map-reduce where models cite only real `segment_id`s resolved locally against SQLite.",
+          "takeaway": "Every timestamp link plays the exact verified moment in the original recording.",
+          "cite": [
+            "m0104"
+          ]
+        }
+      ],
+      "tensionsTitle": "Open Trade-Offs (M2 / V2)",
+      "tensions": [
+        {
+          "id": "t1",
+          "title": "Speaker Diarization: Pyannote vs. sherpa-onnx",
+          "status": "open",
+          "statusText": "Open for M2",
+          "optionA": {
+            "label": "Option A · Pyannote",
+            "summary": "Highest accuracy during overlapping speech, but bundles a heavy Python runtime.",
+            "points": [
+              "Best diarization quality",
+              "+1.2 GB installer size"
+            ]
+          },
+          "optionB": {
+            "label": "Option B · sherpa-onnx",
+            "summary": "Compact ~40 MB native binary with slightly lower accuracy on cross-talk.",
+            "points": [
+              "Lightweight ~40 MB footprint",
+              "Needs overlap tuning"
+            ]
+          },
+          "verdict": "Deferred to a dedicated M2 benchmark so V1 desktop ships cleanly.",
+          "cite": [
+            "m0107"
+          ]
+        },
+        {
+          "id": "t2",
+          "title": "V2 Pro Model: One-Time License vs. Subscription",
+          "status": "open",
+          "statusText": "Open for V2",
+          "optionA": {
+            "label": "Option A · One-Time Personal Pro",
+            "summary": "Matches local-first user expectations for RSS auto-fetch and voiceprints.",
+            "points": [
+              "No subscription fatigue",
+              "Relay bandwidth costs if syncing devices"
+            ]
+          },
+          "optionB": {
+            "label": "Option B · Subscription / Team Tier",
+            "summary": "Covers ongoing E2EE relay sync and shared team knowledge spaces.",
+            "points": [
+              "Predictable recurring revenue",
+              "Higher friction for solo users"
+            ]
+          },
+          "verdict": "Core desktop stays MIT open-source forever; revisit V2 pricing after V1 retention.",
+          "cite": [
+            "m0106"
+          ]
+        }
+      ],
+      "nextSteps": [
+        "Run M2 diarization benchmark comparing Pyannote vs. sherpa-onnx on overlapping meetings.",
+        "Add automatic hardware-tier model recommendation (small-q5 on CPU-only ≤ 8 GB laptops).",
+        "Ship a clear onboarding guide for macOS 15 ScreenCaptureKit monthly permission prompts.",
+        "Decide iOS companion audio transfer (LAN QR transfer vs. iCloud Drive folder watch)."
+      ]
+    }
+  },
+  "study-en": {
+    "kind": "study",
+    "lang": "en",
+    "pageId": "demo-study-en",
+    "projectId": "demo-calculus-series",
+    "handoffMarker": "<!-- chatatlas-handoff:v1 demo-calculus-series -->",
+    "contexts": {
+      "m0201": {
+        "title": "Choosing the right positive-series test",
+        "platform": "ChatGPT",
+        "question": "I always mix up the Ratio Test, Root Test, and Limit Comparison Test. Is there a reliable first-glance decision order?",
+        "answer": "Follow a 3-step scan:\n1. Divergence test first: if $\\lim_{n \\to \\infty} u_n \\ne 0$, it diverges immediately;\n2. Factorials $n!$ or exponentials $a^n$ -> Ratio Test $\\lim |u_{n+1}/u_n|$; whole $n$-th powers -> Root Test;\n3. Rational or radical expressions (like $\\frac{1}{n^2+1}$) -> keep leading powers and use Limit Comparison against a $p$-series.",
+        "turns": [
+          {
+            "field": "question",
+            "role": "user",
+            "label": "User · Question"
+          },
+          {
+            "field": "answer",
+            "role": "assistant",
+            "label": "AI · Decision flow"
+          }
+        ]
+      },
+      "m0202": {
+        "title": "Absolute vs. conditional convergence",
+        "platform": "Claude",
+        "question": "Leibniz's test shows $\\sum \\frac{(-1)^{n-1}}{n}$ converges—why is it only conditionally convergent?",
+        "answer": "Taking absolute values produces the harmonic series $\\sum_{n=1}^{\\infty} \\frac{1}{n}$ ($p=1$), which diverges. A series that converges while its absolute series diverges is **conditionally convergent**. For $p > 1$, $\\sum \\frac{1}{n^p}$ converges, making it **absolutely convergent**.",
+        "turns": [
+          {
+            "field": "question",
+            "role": "user",
+            "label": "User · Clarification"
+          },
+          {
+            "field": "answer",
+            "role": "assistant",
+            "label": "AI · Distinction"
+          }
+        ]
+      },
+      "m0203": {
+        "title": "Cauchy–Hadamard radius of convergence",
+        "platform": "ChatGPT",
+        "question": "How do I find the radius of convergence when coefficients oscillate or skip powers so the ratio limit doesn't exist?",
+        "answer": "Use the general Cauchy–Hadamard formula:\n$$R = (\\limsup_{n \\to \\infty} \\sqrt[n]{|a_n|})^{-1}$$\nwith $0^{-1} = +\\infty$ and $(+\\infty)^{-1} = 0$. For lacunary series (such as even powers only), applying the Ratio or Root test directly to the full term $|a_k x^{2k}|$ is often even safer.",
+        "turns": [
+          {
+            "field": "question",
+            "role": "user",
+            "label": "User · Question"
+          },
+          {
+            "field": "answer",
+            "role": "assistant",
+            "label": "AI · Formula"
+          }
+        ]
+      },
+      "m0204": {
+        "title": "Never skip endpoint checks",
+        "platform": "DeepSeek",
+        "question": "Once I compute $R=1$ for $\\sum_{n=1}^{\\infty} \\frac{x^n}{n}$, can I immediately write $(-1, 1)$ as the interval of convergence?",
+        "answer": "Always test both endpoints separately because Ratio/Root tests give $\\rho = 1$ (inconclusive) at $|x|=R$:\n- At $x = 1$: harmonic series $\\sum \\frac{1}{n}$ diverges;\n- At $x = -1$: alternating harmonic series $\\sum \\frac{(-1)^n}{n}$ converges by Leibniz's test.\nThus the exact interval of convergence is $[-1, 1)$.",
+        "turns": [
+          {
+            "field": "question",
+            "role": "user",
+            "label": "User · Attempt"
+          },
+          {
+            "field": "answer",
+            "role": "assistant",
+            "label": "AI · Correction"
+          }
+        ]
+      },
+      "m0205": {
+        "title": "Summing power series via termwise differentiation",
+        "platform": "Claude",
+        "question": "How can I quickly evaluate $\\sum_{n=1}^{\\infty} n x^{n-1}$ inside its radius of convergence?",
+        "answer": "Use term-by-term differentiation inside $|x| < 1$. Since $n x^{n-1} = (x^n)'$, differentiate the geometric series $\\sum_{n=0}^{\\infty} x^n = \\frac{1}{1-x}$ termwise to immediately obtain $\\frac{1}{(1-x)^2}$.",
+        "turns": [
+          {
+            "field": "question",
+            "role": "user",
+            "label": "User · Question"
+          },
+          {
+            "field": "answer",
+            "role": "assistant",
+            "label": "AI · Technique"
+          }
+        ]
+      },
+      "m0206": {
+        "title": "Why Ratio Test fails at rho = 1",
+        "platform": "ChatGPT",
+        "question": "Why do both $\\sum \\frac{1}{n}$ and $\\sum \\frac{1}{n^2}$ give $\\rho = 1$ under the Ratio Test even though one diverges and one converges?",
+        "answer": "The Ratio Test detects **exponential** decay ($q^n$). Polynomial decay ($1/n^p$) always satisfies $\\frac{n^p}{(n+1)^p} \\to 1$, so $\\rho = 1$ carries no information—switch immediately to Comparison, Integral, or $p$-series tests.",
+        "turns": [
+          {
+            "field": "question",
+            "role": "user",
+            "label": "User · Question"
+          },
+          {
+            "field": "answer",
+            "role": "assistant",
+            "label": "AI · Boundary"
+          }
+        ]
+      }
+    },
+    "data": {
+      "kind": "study",
+      "lang": "en",
+      "pageId": "demo-study-en",
+      "title": "Calculus · Infinite Series Drill Studio",
+      "intro": "Compiled directly from multi-turn AI tutoring chats into a two-column offline study studio: persistent question matrix, balanced native MathML math formulas, step-by-step written reveals, flashcards, and [1] source traceability.",
+      "introCite": [
+        "m0201"
+      ],
+      "items": [
+        {
+          "id": "t-pos",
+          "group": "Positive Series Tests",
+          "title": "3-Step First-Glance Order (Divergence -> Ratio/Root -> Comparison)",
+          "body": "Always check $\\lim_{n \\to \\infty} u_n = 0$ first. Factorials $n!$ or exponentials $a^n$ call for the Ratio Test $\\rho = \\lim_{n \\to \\infty} \\left|\\frac{u_{n+1}}{u_n}\\right|$; whole $n$-th powers suit the Root Test; rational expressions match a $p$-series $\\sum \\frac{1}{n^p}$ via Limit Comparison.",
+          "tags": [
+            "High Yield",
+            "Workflow"
+          ],
+          "status": "practiced",
+          "cite": [
+            "m0201"
+          ]
+        },
+        {
+          "id": "t-alt",
+          "group": "Positive Series Tests",
+          "title": "Alternating Series: Absolute vs. Conditional Convergence",
+          "body": "For $\\sum_{n=1}^{\\infty} (-1)^{n-1} u_n$ ($u_n > 0$), if $u_n$ decreases monotonically to $0$, it converges by Leibniz's test. If $\\sum |u_n|$ also converges, it is **absolutely convergent**; otherwise it is **conditionally convergent**.",
+          "tags": [
+            "Leibniz",
+            "Key Distinction"
+          ],
+          "status": "taught",
+          "cite": [
+            "m0202"
+          ]
+        },
+        {
+          "id": "t-radius",
+          "group": "Power Series & Radius",
+          "title": "Cauchy–Hadamard Radius & Mandatory Endpoint Checks",
+          "body": "For $\\sum_{n=0}^{\\infty} a_n x^n$, the radius of convergence is $R = (\\limsup_{n \\to \\infty} \\sqrt[n]{|a_n|})^{-1}$. Always substitute $x = \\pm R$ back into the original series because Ratio and Root tests are inconclusive ($\\rho = 1$) at the boundary.",
+          "tags": [
+            "Radius",
+            "Endpoints"
+          ],
+          "status": "next",
+          "cite": [
+            "m0203",
+            "m0204"
+          ]
+        },
+        {
+          "id": "t-sum",
+          "group": "Power Series & Radius",
+          "title": "Termwise Differentiation & Integration",
+          "body": "Inside $(-R, R)$, power series may be differentiated or integrated term by term without changing $R$. Start from the geometric series $\\sum_{n=0}^{\\infty} x^n = \\frac{1}{1-x}$ and transform it step by step.",
+          "tags": [
+            "Sum Function",
+            "Technique"
+          ],
+          "status": "taught",
+          "cite": [
+            "m0205"
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "topic": "t-pos",
+          "prompt": "Which test and conclusion best apply to $\\sum_{n=1}^{\\infty} \\frac{n!}{n^n}$?",
+          "formula": "\\sum_{n=1}^{\\infty} \\frac{n!}{n^n}",
+          "options": [
+            "Ratio Test: $\\rho = \\frac{1}{e} < 1$, converges",
+            "Ratio Test: $\\rho = e > 1$, diverges",
+            "Ratio Test: $\\rho = 1$, inconclusive",
+            "Term does not approach $0$, diverges immediately"
+          ],
+          "correct": 0,
+          "hint": "Simplify $\\frac{u_{n+1}}{u_n} = \\frac{n^n}{(n+1)^n} = \\frac{1}{(1 + 1/n)^n}$.",
+          "explanation": "Factorials signal the Ratio Test: $\\lim_{n \\to \\infty} \\frac{u_{n+1}}{u_n} = \\lim_{n \\to \\infty} \\frac{1}{(1 + \\frac{1}{n})^n} = \\frac{1}{e} < 1$, so the series converges.",
+          "cite": [
+            "m0201"
+          ]
+        },
+        {
+          "id": "q2",
+          "topic": "t-pos",
+          "prompt": "Both $\\sum \\frac{1}{n}$ and $\\sum \\frac{1}{n^2}$ yield $\\rho = 1$ under the Ratio Test. What does that tell us?",
+          "options": [
+            "Both series must converge",
+            "The Ratio Test is inconclusive at $\\rho = 1$; switch to Comparison or $p$-series",
+            "Both series must diverge",
+            "The term limit fails to exist"
+          ],
+          "correct": 1,
+          "hint": "Ratio Test distinguishes exponential decay, not polynomial decay.",
+          "explanation": "For polynomial decay $1/n^p$, consecutive ratios always tend to $1$. Whenever $\\rho = 1$, switch immediately to $p$-series ($p > 1$ converges) or Limit Comparison.",
+          "cite": [
+            "m0206"
+          ]
+        },
+        {
+          "id": "q3",
+          "topic": "t-alt",
+          "prompt": "For which values of $p$ is $\\sum_{n=1}^{\\infty} \\frac{(-1)^{n-1}}{n^p}$ conditionally convergent?",
+          "formula": "\\sum_{n=1}^{\\infty} \\frac{(-1)^{n-1}}{n^p}",
+          "options": [
+            "$p > 1$",
+            "$0 < p \\le 1$",
+            "$p \\le 0$",
+            "All real numbers $p$"
+          ],
+          "correct": 1,
+          "hint": "Check both Leibniz convergence and absolute $p$-series divergence.",
+          "explanation": "For $0 < p \\le 1$, $1/n^p \\downarrow 0$ so the alternating series converges by Leibniz, while $\\sum 1/n^p$ diverges—making it conditionally convergent.",
+          "cite": [
+            "m0202"
+          ]
+        },
+        {
+          "id": "q4",
+          "topic": "t-radius",
+          "prompt": "Using Cauchy–Hadamard, find the radius of convergence $R$ of $\\sum_{n=0}^{\\infty} a_n x^n$ where $a_n = 2^n$ (even $n$) and $a_n = 3^n$ (odd $n$).",
+          "formula": "R = (\\limsup_{n \\to \\infty} \\sqrt[n]{|a_n|})^{-1}",
+          "hint": "Compute $\\sqrt[n]{|a_n|}$ separately for even and odd indices, then take the limsup.",
+          "explanation": "Step 1: $\\sqrt[n]{|a_n|}$ equals $2$ on even $n$ and $3$ on odd $n$.\nStep 2: Take the limit superior: $\\limsup_{n \\to \\infty} \\sqrt[n]{|a_n|} = \\max(2, 3) = 3$.\nStep 3: Apply Cauchy–Hadamard to get $R = 3^{-1} = \\frac{1}{3}$.",
+          "cite": [
+            "m0203"
+          ]
+        },
+        {
+          "id": "q5",
+          "topic": "t-radius",
+          "prompt": "What is the exact interval of convergence (including endpoints) for $\\sum_{n=1}^{\\infty} \\frac{x^n}{n}$?",
+          "formula": "\\sum_{n=1}^{\\infty} \\frac{x^n}{n}",
+          "options": [
+            "$(-1, 1)$",
+            "$[-1, 1)$",
+            "$(-1, 1]$",
+            "$[-1, 1]$"
+          ],
+          "correct": 1,
+          "hint": "First find $R = 1$, then test $x = 1$ and $x = -1$ separately.",
+          "explanation": "Ratio Test gives $R = 1$. At $x = 1$, the harmonic series $\\sum \\frac{1}{n}$ diverges; at $x = -1$, the alternating harmonic series converges by Leibniz. Hence $[-1, 1)$.",
+          "cite": [
+            "m0204"
+          ]
+        },
+        {
+          "id": "q6",
+          "topic": "t-sum",
+          "prompt": "Outline the key steps to find the closed-form sum of $\\sum_{n=1}^{\\infty} n x^{n-1}$ for $|x| < 1$.",
+          "formula": "S(x) = \\sum_{n=1}^{\\infty} n x^{n-1}, \\quad |x| < 1",
+          "hint": "Relate it to the geometric series $\\sum_{n=0}^{\\infty} x^n = \\frac{1}{1-x}$.",
+          "explanation": "Step 1: Start from $\\sum_{n=0}^{\\infty} x^n = \\frac{1}{1-x}$ for $|x| < 1$.\nStep 2: Differentiate both sides termwise inside the interval of convergence.\nStep 3: This yields $\\sum_{n=1}^{\\infty} n x^{n-1} = \\left(\\frac{1}{1-x}\\right)' = \\frac{1}{(1-x)^2}$.",
+          "cite": [
+            "m0205"
+          ]
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "f1",
+          "topic": "t-pos",
+          "front": "Factorials $n!$ mixed with exponentials $a^n$ — which test first?",
+          "back": "**Ratio Test**: compute $\\rho = \\lim_{n \\to \\infty} \\left|\\frac{u_{n+1}}{u_n}\\right|$. Converges if $\\rho < 1$, diverges if $\\rho > 1$, inconclusive if $\\rho = 1$.",
+          "cite": [
+            "m0201"
+          ]
+        },
+        {
+          "id": "f2",
+          "topic": "t-alt",
+          "front": "One-line difference between absolute and conditional convergence?",
+          "back": "Absolute series converges = **absolutely convergent**; original converges while absolute series diverges = **conditionally convergent**.",
+          "cite": [
+            "m0202"
+          ]
+        },
+        {
+          "id": "f3",
+          "topic": "t-radius",
+          "front": "What formula finds $R$ when coefficients oscillate or skip powers?",
+          "back": "Cauchy–Hadamard: $R = (\\limsup_{n \\to \\infty} \\sqrt[n]{|a_n|})^{-1}$, followed by mandatory endpoint checks at $x = \\pm R$.",
+          "cite": [
+            "m0203",
+            "m0204"
+          ]
+        },
+        {
+          "id": "f4",
+          "topic": "t-sum",
+          "front": "Does termwise differentiation or integration change the radius $R$?",
+          "back": "**No**—$R$ stays identical, though endpoint convergence can change and must be rechecked.",
+          "cite": [
+            "m0205"
+          ]
+        }
+      ],
+      "path": {
+        "title": "2-Stage Series Mastery Path",
+        "current": "st-1",
+        "stages": [
+          {
+            "id": "st-1",
+            "title": "Stage 1: Numerical Series Tests",
+            "status": "practiced",
+            "goal": "Choose the right convergence test at first glance and distinguish absolute vs. conditional convergence.",
+            "topics": [
+              "t-pos",
+              "t-alt"
+            ],
+            "nextAction": {
+              "intent": "practice",
+              "label": "Drill Stage 1 (3 Qs)"
+            },
+            "cite": [
+              "m0201",
+              "m0202"
+            ]
+          },
+          {
+            "id": "st-2",
+            "title": "Stage 2: Power Series & Sum Functions",
+            "status": "next",
+            "goal": "Apply Cauchy–Hadamard, verify endpoints every time, and sum series via termwise differentiation.",
+            "topics": [
+              "t-radius",
+              "t-sum"
+            ],
+            "nextAction": {
+              "intent": "practice",
+              "label": "Drill Stage 2 (3 Qs)"
+            },
+            "cite": [
+              "m0203",
+              "m0204",
+              "m0205"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

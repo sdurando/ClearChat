@@ -1,0 +1,66 @@
+import "fake-indexeddb/auto";
+import { deleteDB, openDB } from "idb";
+import { expect, it, vi } from "vitest";
+it("adds derived stores to version 22 while preserving raw records and existing indexes", async () => {
+  const legacy = await openDB("ai-conversation-atlas", 22, { upgrade(db) {
+    const messages = db.createObjectStore("messages", { keyPath: "id" }); messages.createIndex("by-conversation", "conversationId"); messages.createIndex("by-updated", "updatedAt");
+    db.createObjectStore("conversations", { keyPath: "id" }).createIndex("by-updated", "updatedAt");
+    db.createObjectStore("semanticVectors", { keyPath: "id" });
+    db.createObjectStore("focusSessions", { keyPath: "id" }).createIndex("by-updated", "updatedAt");
+  } });
+  const raw = { id: "m", conversationId: "c", content: "原文 buildContext", role: "assistant", updatedAt: 1 };
+  const metadata = { id: "c", title: "保留讨论", platform: "claude", updatedAt: 1 };
+  const project = { id: "old-result", title: "历史项目", updatedAt: 1, canvasId: "canvas", rootSessionId: "root" };
+  await legacy.put("messages", raw); await legacy.put("conversations", metadata); await legacy.put("semanticVectors", { id: "v", values: [1, 0] });
+  await legacy.put("focusSessions", project); legacy.close();
+  const { getDatabase } = await import("./db"), upgraded = await getDatabase();
+  expect(upgraded.version).toBe(34); expect(await upgraded.count("agentUpdates")).toBe(0); expect(await upgraded.count("imageAssets")).toBe(0); expect(await upgraded.get("messages", "m")).toEqual(raw); expect(await upgraded.get("conversations", "c")).toEqual(metadata);
+  expect(await upgraded.countFromIndex("projectPages", "by-project", "old-result")).toBe(0);
+  expect(await upgraded.count("projectPageRuns")).toBe(0);
+  expect(upgraded.transaction("localWorkspaces").store.keyPath).toBe("id");
+  expect(await upgraded.countFromIndex("agentTasks", "by-project", "old-result")).toBe(0);
+  expect(await upgraded.count("agentTaskRepositories")).toBe(0);
+  expect(await upgraded.count("projectDesks")).toBe(0);
+  expect(await upgraded.countFromIndex("sidecarUpdateDrafts", "by-project", "old-result")).toBe(0);
+  expect(upgraded.transaction("sidecarUpdateDrafts").store.index("by-revision").keyPath).toEqual(["id", "revision"]);
+  expect(upgraded.transaction("projectFiles").store.index("by-project").multiEntry).toBe(true);
+  expect(upgraded.transaction("focusSessions").store.indexNames.contains("by-run")).toBe(true);
+  expect(await upgraded.count("discussionHighlights")).toBe(0);
+  expect(await upgraded.getAllFromIndex("messages", "by-conversation", "c")).toEqual([raw]); expect([...upgraded.transaction("messages").store.indexNames]).toEqual(["by-conversation", "by-updated"]);
+  expect(await upgraded.get("semanticVectors", "v")).toEqual({ id: "v", values: [1, 0] });
+  expect(await upgraded.getAllFromIndex("focusSessions", "by-canvas", project.canvasId)).toEqual([project]);
+  expect(await upgraded.getAllFromIndex("focusSessions", "by-root-session", project.rootSessionId)).toEqual([project]);
+  expect(await upgraded.count("homeResults")).toBe(0);
+  expect(await upgraded.count("messageSearchDocuments")).toBe(0); expect(await upgraded.count("messageSearchManifests")).toBe(0); upgraded.close();
+});
+
+it("preserves Native Host records on the v33 to v34 workspace migration", async () => {
+  await deleteDB("ai-conversation-atlas");
+  vi.resetModules();
+  const legacy = await openDB("ai-conversation-atlas", 33, { upgrade(db) {
+    db.createObjectStore("agentUpdates", { keyPath: "id" });
+    db.createObjectStore("agentTasks", { keyPath: "id" }).createIndex("by-project", "projectId");
+    db.createObjectStore("agentTaskRepositories", { keyPath: "projectId" });
+    db.createObjectStore("projectPages", { keyPath: "id" }).createIndex("by-project", "projectId");
+    db.createObjectStore("projectPageRuns", { keyPath: "id" });
+  } });
+  const update = { id: "project", status: "ready" }, task = { id: "task", projectId: "project" };
+  const repository = { projectId: "project", repository: "legacy-repository" };
+  const page = { id: "page", projectId: "project", html: "<title>Legacy</title>" }, run = { id: "project", status: "idle" };
+  await legacy.put("agentUpdates", update);
+  await legacy.put("agentTasks", task);
+  await legacy.put("agentTaskRepositories", repository);
+  await legacy.put("projectPages", page);
+  await legacy.put("projectPageRuns", run);
+  legacy.close();
+  const { getDatabase } = await import("./db");
+  const db = await getDatabase();
+  expect(db.version).toBe(34);
+  expect(await db.get("agentUpdates", update.id)).toEqual(update);
+  expect(await db.get("agentTasks", task.id)).toEqual(task);
+  expect(await db.get("agentTaskRepositories", repository.projectId)).toEqual(repository);
+  expect(await db.get("projectPages", page.id)).toEqual(page);
+  expect(await db.get("projectPageRuns", run.id)).toEqual(run);
+  expect(await db.count("localWorkspaces")).toBe(0);
+  db.close();
+});

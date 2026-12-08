@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ClearChat 组件库</title>
+<link rel="stylesheet" href="./components.css">
+<link rel="stylesheet" href="./reading-fonts.css">
+<style>
+  .wrap { width: min(100% - 40px, 960px); margin-inline: auto; }
+  header { border-bottom: 1px solid var(--line); background: var(--surface); }
+  .top { min-height: 62px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .wordmark { font-weight: 700; letter-spacing: -0.025em; }
+  .top nav { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+  main { padding-block: clamp(24px, 4vw, 48px); }
+  h1, h2, h3, p { margin: 0; }
+  h1 { font-size: clamp(25px, 4vw, 36px); line-height: 1.2; letter-spacing: -0.028em; }
+  main > section { margin-top: 28px; }
+  h2 { margin-bottom: 12px; font-size: 19px; }
+  h3 { font-size: 16px; }
+  .palette { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+  .swatch { padding: 7px; min-width: 0; }
+  .chip { display: block; height: 37px; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--swatch); }
+  .swatch code { display: block; padding: 6px 2px 1px; color: var(--ink-2); font: 11px var(--mono); }
+  .row { padding: var(--reading-pad); }
+  .row { display: grid; gap: 13px; }
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; }
+  #feedback { color: var(--muted); font-size: 13px; }
+  #feedback:empty { display: none; }
+  .samples { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); align-items: start; gap: 14px; }
+  .sample { display: grid; gap: 6px; }
+  .sample p, #excerpt { color: var(--ink-2); }
+  .demo-route { padding: var(--reading-pad); }
+  .demo-route .reading-step:last-child { padding-bottom: 0; }
+  .demo-route .reading-detail { margin-bottom: 8px; }
+  .demo-route summary > span { min-width: 0; overflow-wrap: anywhere; }
+  .type-samples {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .type-sample { display: grid; align-content: start; gap: 14px; padding: var(--reading-pad); }
+  .type-label { color: var(--brand); font-size: 13px; font-weight: 650; }
+  .type-copy {
+    display: grid;
+    gap: 12px;
+    max-inline-size: 32em;
+    color: var(--ink);
+    font: 17px/1.85 var(--sans);
+    overflow-wrap: anywhere;
+  }
+  .type-copy > .reading-prose { font-size: 17px; line-height: 1.85; }
+  .type-copy code {
+    padding: 2px 4px;
+    border-radius: 4px;
+    background: var(--code-bg);
+    font: 0.8em var(--mono);
+  }
+  dialog { width: min(100% - 32px, 470px); padding: 20px; color: var(--ink); }
+  dialog::backdrop { background: rgba(9, 9, 11, 0.55); }
+  dialog form { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+  @media (max-width: 580px) {
+    .wrap { width: calc(100% - 28px); }
+    .top { flex-wrap: wrap; padding-block: 10px; }
+    .top nav { order: 3; width: 100%; }
+    .palette { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .samples, .type-samples { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap top">
+    <span class="wordmark">ClearChat</span>
+    <nav aria-label="组件目录">
+      <a class="outline-item" href="#examples">卡片与路线</a>
+      <a class="outline-item" href="#blocks">行动条与表格</a>
+      <a class="outline-item" href="#typography">正文字体</a>
+      <a class="outline-item" href="#buttons">按钮与状态</a>
+      <a class="outline-item" href="#theme">主题</a>
+    </nav>
+    <button type="button" class="btn btn-compact" id="theme-toggle">深色</button>
+  </div>
+</header>
+<main class="wrap">
+  <h1>离线网页组件库</h1>
+
+  <section id="examples" aria-labelledby="examples-title">
+    <h2 id="examples-title">结论卡与纵向路线</h2>
+    <div class="samples">
+      <article class="surface-card reading-focus is-emphasized">
+        <span class="reading-focus-label">当前阶段</span>
+        <h3 class="reading-focus-title">Python 基础复测</h3>
+        <p id="study-evidence">用阈值两侧和阈值本身的输入，检查分类条件。</p>
+        <div class="reading-actions" id="route-citation"></div>
+      </article>
+      <ol class="surface-card reading-timeline demo-route" id="route"></ol>
+    </div>
+  </section>
+
+  <section aria-labelledby="list-title">
+    <h2 id="list-title">条目与引用</h2>
+    <div class="surface-card reading-list">
+      <article class="reading-row sample">
+        <h3>验证选型</h3>
+        <p id="product-evidence">先跑通最小样例，再核对维护成本。</p>
+        <div class="reading-actions" id="source-links"></div>
+      </article>
+      <article class="reading-row sample">
+        <h3>验收条件</h3>
+        <p>能复现改动，运行对应测试，并解释结果。</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="blocks" aria-labelledby="blocks-title">
+    <h2 id="blocks-title">行动聚焦条、步骤器与数据表</h2>
+    <div style="display:grid;gap:14px">
+      <div class="surface-card reading-focus action-banner">
+        <span class="reading-focus-label">下一步</span>
+        <p class="action-banner-lead"><strong>优先复现首个实物样例。</strong>记录生成方案、实际接线差异与运行结果，再回填目录与规则检查。</p>
+      </div>
+      <div class="surface-card journey-card" id="stepper-demo"></div>
+      <div class="surface-card data-table-wrap">
+        <table class="data-table">
+          <thead><tr><th>验收对象</th><th>已有依据</th><th>下一条证据</th></tr></thead>
+          <tbody>
+            <tr><td>真实模型</td><td>浏览器流程测试</td><td>同题真实调用的结构化结果</td></tr>
+            <tr><td>实物运行</td><td>模块级规则检查</td><td>最小样例的接线与上电记录</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="typography" aria-labelledby="typography-title">
+    <h2 id="typography-title">正文字体</h2>
+    <div class="type-samples">
+      <article class="surface-card type-sample">
+        <h3 class="type-label">界面与短卡片 · 无衬线 (.ui-prose)</h3>
+        <div class="type-copy"></div>
+      </article>
+      <article class="surface-card type-sample is-serif">
+        <h3 class="type-label">长文精讲 · Newsreader + 思源宋体，无中文字体时回退无衬线 (.reading-prose)</h3>
+        <div class="type-copy"></div>
+      </article>
+    </div>
+  </section>
+
+  <section id="buttons" aria-labelledby="buttons-title">
+    <h2 id="buttons-title">按钮与状态</h2>
+    <div class="surface-card row">
+      <div class="controls" id="button-samples"></div>
+      <div class="controls" id="status-samples"></div>
+      <p id="feedback" role="status"></p>
+    </div>
+  </section>
+
+  <section id="theme" aria-labelledby="theme-title">
+    <h2 id="theme-title">主题色</h2>
+    <div class="palette">
+      <div class="surface-card swatch"><span class="chip" style="--swatch: var(--bg)"></span><code>--bg</code></div>
+      <div class="surface-card swatch"><span class="chip" style="--swatch: var(--surface)"></span><code>--surface</code></div>
+      <div class="surface-card swatch"><span class="chip" style="--swatch: var(--ink)"></span><code>--ink</code></div>
+      <div class="surface-card swatch"><span class="chip" style="--swatch: var(--brand)"></span><code>--brand</code></div>
+      <div class="surface-card swatch"><span class="chip" style="--swatch: var(--warn)"></span><code>--warn</code></div>
+      <div class="surface-card swatch"><span class="chip" style="--swatch: var(--err)"></span><code>--err</code></div>
+    </div>
+  </section>
+</main>
+<dialog class="surface-card" id="source-preview" aria-labelledby="source-title">
+  <form method="dialog">
+    <h2 id="source-title" style="margin: 0">示例来源</h2>
+    <button class="btn btn-compact" autofocus>关闭</button>
+  </form>
+  <p id="excerpt"></p>
+</dialog>
+<template id="type-sample-text">
+  <p>把传感器分类写成一个函数。循环取出每条记录的电压，函数用 <code>return</code> 给出结果，循环再把名称和分类一起输出。测试时选阈值两侧和阈值本身，确认等号落在预期分支。</p>
+  <p lang="en">A good first contribution starts with a small, reproducible example. Run the related test, read the diff, and explain what changed.</p>
+</template>
+<script src="./components.js"></script>
+<script>
+  const { element, button, timelineStep, statusPill, bindTheme, createCitations } = window.ClearChatUI;
+  const t = zh => zh;
+  const byId = id => document.getElementById(id);
+  bindTheme(byId("theme-toggle"), t);
+  for (const copy of document.querySelectorAll(".type-copy")) {
+    copy.append(byId("type-sample-text").content.cloneNode(true));
+  }
+  for (const paragraph of document.querySelectorAll(".is-serif .type-copy > p")) {
+    paragraph.classList.add("reading-prose");
+  }
+
+  const controls = byId("button-samples");
+  const feedback = byId("feedback");
+  const variants = [
+    ["主按钮", "btn btn-primary"], ["普通", "btn"], ["次要", "btn btn-soft"],
+    ["完成", "btn btn-ok"], ["重试", "btn btn-warn"],
+  ];
+  for (const [label, className] of variants) {
+    button(controls, label, () => { feedback.textContent = `已点击「${label}」`; }, className);
+  }
+  button(controls, "禁用", () => {}).disabled = true;
+
+  const statuses = byId("status-samples");
+  for (const [status, text] of [
+    ["live", "已落地 / 实测"], ["decided", "已定方向"], ["open", "待核验"], ["rejected", "已否决"],
+  ]) {
+    statusPill(statuses, status, text);
+  }
+
+  const stepper = byId("stepper-demo");
+  const demoSteps = [
+    ["描述想法", "用户用自然语言说明需求，无需提前了解元件型号。"],
+    ["确认关键条件", "只澄清会影响硬件方案的阈值或供电边界。"],
+    ["核对零件进入画布", "先看清需要哪些模块，再进入可视化工作台修改。"],
+  ];
+  const stepBar = element("div", undefined, stepper, "stage-picker stepper-bar");
+  const stepDetail = element("div", undefined, stepper, "stage-detail");
+  const stepFoot = element("div", undefined, stepper, "stepper-foot");
+  const stepProg = element("span", undefined, stepFoot, "stepper-progress");
+  const stepNav = element("div", undefined, stepFoot, "stepper-nav");
+  let stepIdx = 0;
+  const stepBtns = demoSteps.map(([label], i) => {
+    const b = button(stepBar, label, () => showStep(i), "btn btn-pill stepper-btn");
+    b.dataset.step = String(i + 1).padStart(2, "0");
+    return b;
+  });
+  const prevStep = button(stepNav, "上一步", () => showStep(stepIdx - 1), "btn btn-compact");
+  const nextStep = button(stepNav, "下一步", () => showStep(stepIdx + 1), "btn btn-compact btn-soft");
+  function showStep(i) {
+    stepIdx = Math.max(0, Math.min(demoSteps.length - 1, i));
+    stepBtns.forEach((b, idx) => {
+      b.setAttribute("aria-pressed", String(idx === stepIdx));
+      b.classList.toggle("is-active", idx === stepIdx);
+    });
+    stepDetail.replaceChildren();
+    const desc = element("div", undefined, stepDetail, "stage-description");
+    element("h3", demoSteps[stepIdx][0], desc);
+    element("p", demoSteps[stepIdx][1], desc, "ui-prose");
+    stepProg.textContent = `${stepIdx + 1} / ${demoSteps.length}`;
+    prevStep.disabled = stepIdx === 0;
+    nextStep.disabled = stepIdx === demoSteps.length - 1;
+  }
+  showStep(0);
+
+  const excerpts = {
+    demoStudy: "当阈值是 5 时，用 4、5、6 各跑一遍，确认等号落在预期分支。",
+    demoProduct: "先运行一个依赖最少的示例，记录安装、运行和失败时需要排查的步骤。",
+  };
+  const dialog = byId("source-preview");
+  const citations = createCitations(t, alias => {
+    byId("excerpt").textContent = excerpts[alias];
+    dialog.showModal();
+  });
+  citations.append(byId("study-evidence"), ["demoStudy"]);
+  citations.append(byId("product-evidence"), ["demoProduct"]);
+  citations.link(byId("route-citation"), "demoStudy", "查看示例", "btn btn-primary");
+  citations.link(byId("source-links"), "demoProduct", "查看依据", "btn btn-soft btn-sm");
+
+  const route = byId("route");
+  const stages = [
+    ["Git 协作", "走通分支、提交与评审流程。"],
+    ["Python 基础复测", "独立复写分类函数并核对边界条件。"],
+    ["NumPy 入门", "用小矩阵练习形状、索引和乘法。"],
+  ];
+  stages.forEach(([title, note], index) => {
+    const { content } = timelineStep(route, String(index + 1).padStart(2, "0"), index === 1 ? "is-current" : "");
+    const panel = element("details", undefined, content);
+    panel.open = index === 1;
+    const label = element("summary", undefined, panel, "reading-disclosure");
+    element("span", title, label);
+    element("p", note, panel, "reading-detail");
+  });
+  const links = [...document.querySelectorAll(".top nav a")];
+  function syncNav() {
+    for (const link of links) {
+      if (link.hash === (location.hash || "#examples")) link.setAttribute("aria-current", "location");
+      else link.removeAttribute("aria-current");
+    }
+  }
+  syncNav();
+  window.addEventListener("hashchange", syncNav);
+</script>
+</body>
+</html>

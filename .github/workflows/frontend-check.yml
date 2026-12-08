@@ -1,0 +1,49 @@
+name: ClearChat frontend checks
+
+on:
+  push:
+  pull_request:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+
+  publish-extension:
+    if: github.event_name == 'release'
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Package and upload extension
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          version=$(node -p 'require("./dist/manifest.json").version')
+          test "$RELEASE_TAG" = "v$version"
+          cp LICENSE docs/THIRD_PARTY_LICENSES.txt docs/THIRD_PARTY_NOTICES.md dist/
+          (cd dist && zip -qr "../ClearChat-extension-v$version.zip" .)
+          gh release upload "$RELEASE_TAG" "ClearChat-extension-v$version.zip"

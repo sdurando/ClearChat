@@ -1,0 +1,5266 @@
+<!doctype html>
+<html lang="@@LANG@@" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>@@TITLE@@</title>
+<style>
+@@COMPONENT_STYLES@@
+
+html { scrollbar-gutter: stable; }
+
+/* Sticky top bar */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+.topbar-inner {
+  max-width: 1180px;
+  min-height: 52px;
+  margin: 0 auto;
+  padding: 8px clamp(16px, 3vw, 28px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+:root[data-embedded="1"] .topbar-title-group { display: none; }
+:root[data-embedded="1"] .topbar-inner {
+  min-height: 44px;
+  padding: 6px clamp(16px, 3vw, 28px);
+  justify-content: flex-end;
+}
+:root[data-embedded="1"] .page-shell {
+  padding-top: 16px;
+}
+.topbar-title-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.topbar h1 {
+  margin: 0;
+  font-size: clamp(16px, 2vw, 19px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+.search-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.search-input {
+  width: clamp(140px, 20vw, 220px);
+  height: 32px;
+  padding: 0 10px 0 30px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: 13px;
+  transition: border-color 140ms ease, background 140ms ease, width 160ms ease;
+}
+.search-input:focus {
+  background: var(--surface);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-ring);
+  outline: none;
+}
+.search-input::placeholder { color: var(--muted); }
+.search-icon {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  color: var(--muted);
+  pointer-events: none;
+}
+.search-icon svg {
+  display: block;
+  width: 14px;
+  height: 14px;
+}
+/* Main container & Minimalist 2-column Studio Grid */
+.page-shell {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px clamp(16px, 3vw, 28px) 64px;
+}
+.storage-banner {
+  margin: 0 0 14px;
+  padding: 8px 12px;
+  border: 1px solid var(--warn-border);
+  border-radius: var(--radius-sm);
+  background: var(--warn-soft);
+  color: var(--warn);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+.layout-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+.layout-grid.has-toc {
+  grid-template-columns: 256px minmax(0, 1fr);
+}
+.main-col { min-width: 0; }
+.layout-grid:not(.has-toc) .main-col {
+  width: min(820px, 100%);
+  margin-inline: auto;
+}
+.layout-grid.has-toc .main-col {
+  width: min(780px, 100%);
+}
+.toc-aside {
+  position: sticky;
+  top: 64px;
+  min-width: 0;
+}
+.toc-card,
+.study-sidebar {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: calc(100dvh - 84px);
+}
+.study-nav {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  padding: 3px;
+  border-radius: 9px;
+  background: var(--surface-2);
+}
+.study-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 31px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 560;
+  white-space: nowrap;
+  transition: background 120ms ease, color 120ms ease, box-shadow 120ms ease;
+}
+.study-nav-btn:hover { color: var(--ink); }
+.study-nav-btn[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 650;
+  box-shadow: 0 1px 2px rgba(24, 24, 27, 0.08);
+}
+.study-nav-btn.is-wide {
+  grid-column: 1 / -1;
+  justify-content: flex-start;
+  padding-inline: 10px;
+  height: 28px;
+  font-size: 12px;
+}
+.study-nav-btn svg {
+  width: 13.5px;
+  height: 13.5px;
+  flex: none;
+  display: block;
+}
+.side-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.side-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-inline: 4px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.side-chapter-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+  overflow-y: auto;
+  max-height: 224px;
+  scrollbar-width: thin;
+}
+.side-chapter-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  font-weight: 500;
+  text-align: left;
+  transition: background 110ms ease, color 110ms ease;
+}
+.side-chapter-btn:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+.side-chapter-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+.side-chapter-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.side-chapter-count {
+  flex: none;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.72;
+}
+.side-matrix-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-height: 0;
+  flex: 1 1 auto;
+}
+.side-matrix-preview {
+  font-size: 11.5px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding-inline: 2px;
+}
+.side-matrix-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(31px, 1fr));
+  gap: 4px;
+  overflow-y: auto;
+  max-height: 240px;
+  padding: 2px;
+  scrollbar-width: thin;
+}
+.side-matrix-cell {
+  height: 27px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 100ms ease, background 100ms ease, color 100ms ease;
+}
+.side-matrix-cell:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+  background: var(--surface);
+}
+.side-matrix-cell.is-done {
+  border-color: var(--ok-border);
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+.side-matrix-cell.is-retry {
+  border-color: var(--err-border);
+  background: var(--err-soft);
+  color: var(--err);
+}
+.side-matrix-cell.is-current {
+  border-color: var(--ink);
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: 0 0 0 2px var(--accent-ring);
+}
+.ui-svg-sm {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  display: block;
+}
+.toc-progress-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.toc-progress-head strong {
+  color: var(--ink);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.toc-title { font-weight: 650; color: var(--ink); }
+.progress-track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--surface-3);
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  width: 0;
+  border-radius: 999px;
+  background: var(--brand);
+  transition: width 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.toc-nav {
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior-y: contain;
+  scrollbar-width: thin;
+}
+.toc-filter-btn {
+  align-self: flex-start;
+  min-height: 28px;
+  padding: 3px 7px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+.toc-filter-btn[aria-pressed="true"] {
+  background: var(--surface-2);
+  color: var(--ink);
+  font-weight: 600;
+}
+.toc-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.toc-link {
+  width: 100%;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.toc-dot {
+  flex: none;
+  align-self: flex-start;
+  margin-top: 5px;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  border: 1.5px solid var(--line-strong);
+  background: transparent;
+  transition: background 150ms ease, border-color 150ms ease;
+}
+.toc-link.is-done .toc-dot {
+  border-color: var(--ok);
+  background: var(--ok);
+}
+.toc-link > span:last-child {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.toc-group > summary { cursor: pointer; font-weight: 600; overflow-wrap: anywhere; }
+.toc-group > .toc-list { margin-inline-start: 8px; }
+.main-col { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+
+/* Intro Callout */
+.intro-callout {
+  padding: 14px 18px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--ink);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink-2);
+}
+
+/* Segmented Tabs (Study) */
+.tab-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--surface-3);
+  color: var(--ink-2);
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.tab-badge.is-err {
+  background: var(--err-soft);
+  color: var(--err);
+}
+
+/* Rich text formatting */
+.rich-body { display: grid; gap: 10px; color: var(--ink-2); }
+.rich-body p { margin: 0; overflow-wrap: anywhere; }
+.rich-body strong { color: var(--ink); font-weight: 600; }
+.rich-body .rich-h2 {
+  margin: 12px 0 2px;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--ink);
+  letter-spacing: -0.015em;
+  line-height: 1.38;
+}
+.rich-body .rich-h3 {
+  margin: 10px 0 0;
+  font-size: 15.5px;
+  font-weight: 600;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+.rich-body .rich-h4 {
+  margin: 6px 0 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--accent);
+}
+.rich-body hr.rich-hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 10px 0;
+}
+.rich-body .rich-badge {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--ok-soft);
+  color: var(--ok);
+  font-size: 12px;
+  font-weight: 600;
+}
+.rich-body ul, .rich-body ol { margin: 0; padding-left: 1.35em; display: grid; gap: 6px; }
+.rich-body li { overflow-wrap: anywhere; }
+.quiz-feedback .rich-body ol {
+  list-style: none;
+  padding-left: 0;
+  counter-reset: step;
+  gap: 8px;
+}
+.quiz-feedback .rich-body ol > li {
+  counter-increment: step;
+  position: relative;
+  padding: 8px 12px 8px 36px;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.quiz-feedback .rich-body ol > li::before {
+  content: counter(step);
+  position: absolute;
+  left: 10px;
+  top: 9px;
+  width: 19px;
+  height: 19px;
+  border-radius: 999px;
+  display: inline-grid;
+  place-items: center;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+}
+.rich-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+.rich-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+.rich-table th, .rich-table td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+  border-right: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+.rich-table th:last-child, .rich-table td:last-child { border-right: 0; }
+.rich-table tr:last-child td { border-bottom: 0; }
+.rich-table thead th {
+  background: var(--surface-2);
+  color: var(--ink);
+  font-weight: 700;
+}
+.rich-figure {
+  margin: 4px 0;
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+}
+.rich-img-btn {
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  overflow: hidden;
+  max-width: 100%;
+}
+.rich-img-btn:hover { border-color: var(--accent); }
+.rich-img-btn img {
+  display: block;
+  max-width: min(100%, 560px);
+  max-height: 360px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+.rich-figure figcaption {
+  font-size: 12px;
+  color: var(--muted);
+}
+dialog#img-lightbox {
+  max-width: min(92vw, 960px);
+  max-height: 90vh;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+}
+dialog#img-lightbox::backdrop { background: rgba(9, 9, 11, 0.72); backdrop-filter: blur(3px); }
+.lightbox-body {
+  padding: 14px;
+  max-height: calc(90vh - 54px);
+  overflow: auto;
+  display: grid;
+  place-items: center;
+}
+.lightbox-body img {
+  max-width: 100%;
+  max-height: calc(84vh - 64px);
+  height: auto;
+  border-radius: var(--radius-sm);
+}
+.return-quiz-bar {
+  display: flex;
+  align-items: center;
+}
+.rich-body blockquote.callout {
+  margin: 2px 0;
+  padding: 10px 14px;
+  border-left: 3px solid var(--accent);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font-size: 14px;
+}
+.inline-code {
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: var(--code-bg);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 0.87em;
+}
+.code-wrap {
+  position: relative;
+  border-radius: var(--radius-sm);
+  background: var(--code-block-bg);
+  color: var(--code-block-ink);
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--line) 50%, transparent);
+}
+.code-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  font-family: var(--mono);
+  font-size: 11px;
+  color: #a1a1aa;
+}
+.code-copy {
+  border: 0;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #e4e4e7;
+  padding: 2px 8px;
+  font-size: 11px;
+}
+.code-copy:hover { background: rgba(255, 255, 255, 0.16); }
+.code-pre {
+  margin: 0;
+  padding: 12px 14px;
+  overflow-x: auto;
+  font: 13px/1.6 var(--mono);
+}
+
+/* Content Cards (Study / Procedure) */
+.card-stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; min-width: 0; }
+.reading-list { grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.rich-body { min-width: 0; }
+.content-card {
+  scroll-margin-top: 84px;
+  padding: clamp(16px, 2.4vw, 22px);
+  display: grid;
+  gap: 12px;
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+.content-card.is-pulse {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-ring);
+}
+.note-card { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; scroll-margin-top: 84px; min-width: 0; }
+.note-card.is-pulse { background: var(--brand-soft); }
+.note-card .card-head { flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.note-card .card-head h2 { font-size: 16px; font-weight: 650; }
+.note-card .card-foot { padding-top: 0; border: 0; }
+.notes-filter {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: var(--muted);
+  font-size: 12.5px;
+  min-width: 0;
+}
+.notes-filter select {
+  min-width: 0;
+  max-width: 100%;
+  padding: 5px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+.card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.card-head h2 {
+  margin: 0;
+  font-size: 17.5px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.35;
+  color: var(--ink);
+}
+.card-num {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 700;
+}
+.card-title-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+.tag-row { display: flex; flex-wrap: wrap; gap: 5px; }
+.tag-pill {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+.group-pill {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 600;
+}
+.group-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.group-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 29px;
+  padding: 0 11px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: 12.5px;
+  font-weight: 500;
+  transition: border-color 120ms ease, background 120ms ease, color 120ms ease;
+}
+.group-chip:hover {
+  border-color: var(--accent-border);
+  color: var(--ink);
+}
+.group-chip[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+.group-chip-count {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.78;
+}
+.group-chip[aria-pressed="true"] .group-chip-count {
+  opacity: 0.86;
+}
+.card-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.mastery-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 30px;
+  padding: 0 11px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+  transition: all 140ms ease;
+}
+.mastery-toggle input {
+  margin: 0;
+  accent-color: var(--ok);
+  width: 14px;
+  height: 14px;
+  cursor: pointer;
+}
+.mastery-toggle.is-checked {
+  border-color: var(--ok-border);
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+/* Interactive Quiz Card & Drill Studio */
+.quiz-shell { display: grid; gap: 14px; }
+.quiz-filter-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+.quiz-filter-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+.quiz-filter-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 550;
+  transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+.quiz-filter-pill:hover { color: var(--ink); background: var(--surface-2); }
+.quiz-filter-pill[aria-pressed="true"] {
+  background: var(--surface-2);
+  border-color: var(--line);
+  color: var(--ink);
+  font-weight: 650;
+}
+.quiz-filter-pill.is-accent[aria-pressed="true"],
+.quiz-filter-pill.is-sprint {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+.quiz-filter-pill.is-sprint:hover { background: var(--accent-hover); color: var(--accent-ink); }
+.quiz-filter-pill.is-toggle[aria-pressed="true"] {
+  border-color: var(--ok-border);
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+.quiz-toggle-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: currentColor;
+  opacity: 0.45;
+}
+.quiz-filter-pill[aria-pressed="true"] .quiz-toggle-dot { opacity: 1; }
+
+.quiz-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.quiz-title-meta {
+  font-weight: 600;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.quiz-stats-inline {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.quiz-stat-dot {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.quiz-stat-dot::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--line-strong);
+}
+.quiz-stat-dot.is-ok { color: var(--ok); }
+.quiz-stat-dot.is-ok::before { background: var(--ok); }
+.quiz-stat-dot.is-retry { color: var(--err); }
+.quiz-stat-dot.is-retry::before { background: var(--err); }
+
+.quiz-mastery-track {
+  position: relative;
+  display: flex;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--surface-3);
+  overflow: hidden;
+}
+.quiz-bar-ok {
+  height: 100%;
+  background: var(--ok);
+  transition: width 220ms ease;
+}
+.quiz-bar-retry {
+  height: 100%;
+  background: var(--err);
+  transition: width 220ms ease;
+}
+.quiz-bar-pos {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 10px;
+  margin-left: -5px;
+  border-radius: 999px;
+  background: var(--ink);
+  opacity: 0.45;
+  pointer-events: none;
+  transition: left 180ms ease;
+}
+
+.quiz-map-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 9px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 600;
+  transition: border-color 120ms ease, background 120ms ease;
+}
+.quiz-map-toggle:hover,
+.quiz-map-toggle[aria-expanded="true"] {
+  border-color: var(--ink);
+  color: var(--ink);
+  background: var(--surface-2);
+}
+
+.quiz-matrix-panel {
+  display: grid;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+.quiz-matrix-preview {
+  font-size: 12.5px;
+  color: var(--ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+.quiz-matrix-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(36px, 1fr));
+  gap: 5px;
+  max-height: 204px;
+  overflow-y: auto;
+  padding: 2px;
+  scrollbar-width: thin;
+}
+.quiz-matrix-cell {
+  height: 30px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 110ms ease, background 110ms ease, color 110ms ease;
+}
+.quiz-matrix-cell:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+  background: var(--surface);
+}
+.quiz-matrix-cell.is-done {
+  border-color: var(--ok-border);
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+.quiz-matrix-cell.is-retry {
+  border-color: var(--err-border);
+  background: var(--err-soft);
+  color: var(--err);
+}
+.quiz-matrix-cell.is-current {
+  border-color: var(--ink);
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: 0 0 0 2px var(--accent-ring);
+}
+
+.quiz-card {
+  padding: clamp(22px, 3vw, 32px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+  display: grid;
+  gap: 18px;
+}
+.quiz-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+.quiz-kind-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.quiz-kind-pill.is-done { background: var(--ok-soft); color: var(--ok); }
+.quiz-kind-pill.is-retry { background: var(--err-soft); color: var(--err); }
+.quiz-topic-chip {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 600;
+  transition: border-color 120ms ease, color 120ms ease;
+}
+.quiz-topic-chip:hover { border-color: var(--accent); color: var(--accent); }
+.quiz-prompt {
+  font-size: 15.5px;
+  line-height: 1.76;
+  color: var(--ink);
+}
+.quiz-prompt .rich-body { gap: 10px; }
+.quiz-prompt .rich-h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 680;
+  letter-spacing: -0.015em;
+  line-height: 1.42;
+  color: var(--ink);
+}
+.quiz-reveal-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.quiz-step-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--line);
+}
+.quiz-rate-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+math {
+  font-family: "Cambria Math", "STIX Two Math", "Latin Modern Math", "Noto Sans Math", Georgia, serif;
+  font-size: 1.06em;
+  line-height: 1.4;
+  padding-inline: 1.5px;
+  vertical-align: baseline;
+}
+math[display="block"] {
+  display: block math;
+  margin: 0 auto;
+  padding-inline: 0;
+}
+math mfrac {
+  padding-inline: 2px;
+}
+math .math-fence {
+  padding-inline: 0.05em;
+}
+math .math-accent {
+  padding-bottom: 0.08em;
+}
+math mtext {
+  font-family: var(--sans);
+  font-size: 0.88em;
+}
+.math-display {
+  margin: 4px 0;
+  padding: 13px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: clamp(17px, 1.8vw, 20px);
+  line-height: 1.7;
+  overflow-x: auto;
+  text-align: center;
+}
+.formula-box {
+  padding: 16px 20px;
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--accent-soft) 30%, var(--surface-2));
+  color: var(--ink);
+  font-family: "Cambria Math", "STIX Two Math", "Latin Modern Math", Georgia, serif;
+  font-size: clamp(18px, 2vw, 22px);
+  line-height: 1.75;
+  overflow-x: auto;
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+}
+.formula-box math { font-size: 1em; }
+.formula-box sup, .formula-box sub {
+  font-size: 0.74em;
+  line-height: 0;
+}
+.hint-box {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.hint-box > summary {
+  list-style: none;
+  padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 560;
+  color: var(--ink-2);
+  cursor: pointer;
+  user-select: none;
+}
+.hint-box > summary::-webkit-details-marker { display: none; }
+.hint-box > summary::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-right: 1.5px solid var(--muted);
+  border-bottom: 1.5px solid var(--muted);
+  transform: rotate(45deg);
+  margin-top: -3px;
+  transition: transform 140ms ease;
+}
+.hint-box[open] > summary::after {
+  transform: rotate(225deg);
+  margin-top: 3px;
+}
+.hint-box > summary:hover {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--surface-3) 45%, var(--surface-2));
+}
+.hint-body {
+  padding: 10px 12px 12px;
+  border-top: 1px solid var(--line);
+  font-size: 13.5px;
+}
+.option-list { display: grid; gap: 9px; }
+.option-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 13px 16px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+  text-align: left;
+  font-size: 15px;
+  line-height: 1.6;
+  transition: border-color 120ms ease, background 120ms ease;
+}
+.option-btn:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent-soft) 45%, var(--surface));
+}
+.option-letter {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 700;
+}
+.option-btn.is-correct {
+  border-color: var(--ok);
+  background: var(--ok-soft);
+}
+.option-btn.is-correct .option-letter {
+  background: var(--ok);
+  color: #fff;
+}
+.option-btn.is-wrong {
+  border-color: var(--err);
+  background: var(--err-soft);
+}
+.option-btn.is-wrong .option-letter {
+  background: var(--err);
+  color: #fff;
+}
+.quiz-feedback {
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  display: grid;
+  gap: 10px;
+}
+.quiz-feedback.is-ok { border-color: var(--ok-border); background: color-mix(in srgb, var(--ok-soft) 55%, var(--surface)); }
+.quiz-feedback.is-retry { border-color: var(--err-border); background: color-mix(in srgb, var(--err-soft) 45%, var(--surface)); }
+.feedback-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+.quiz-feedback.is-ok .feedback-banner { color: var(--ok); }
+.quiz-feedback.is-retry .feedback-banner { color: var(--err); }
+.quiz-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.quiz-nav-group { display: flex; flex-wrap: wrap; gap: 8px; }
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.summary-stat {
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  text-align: center;
+}
+.summary-stat strong {
+  display: block;
+  font-size: 24px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.summary-stat small { color: var(--muted); font-size: 12px; }
+
+/* Flashcards */
+.flashcard-stage { display: grid; gap: 14px; }
+.flashcard-box {
+  min-height: 260px;
+  padding: clamp(24px, 3.4vw, 36px);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 20px;
+  cursor: pointer;
+  transition: border-color 140ms ease, transform 120ms ease, background 140ms ease;
+}
+.flashcard-box:hover { border-color: var(--line-strong); }
+.flashcard-box.is-flipped {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent-soft) 35%, var(--surface));
+}
+.flashcard-side-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 11.5px;
+  font-weight: 650;
+  letter-spacing: 0.03em;
+  color: var(--muted);
+}
+.flashcard-content {
+  font-size: 17.5px;
+  line-height: 1.72;
+  padding-block: 6px;
+}
+.flashcard-hint {
+  padding-top: 12px;
+  border-top: 1px dashed var(--line);
+  font-size: 12px;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* Archify-style Interactive SVG Graph */
+.graph-card {
+  scroll-margin-top: 84px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+.graph-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-2);
+}
+.graph-head-title { display: grid; gap: 2px; }
+.graph-head-title strong { font-size: 14px; font-weight: 700; }
+.graph-toolbar { display: flex; flex-wrap: wrap; gap: 6px; }
+.graph-viewport {
+  position: relative;
+  height: clamp(260px, 38vh, 380px);
+  background: var(--bg);
+  background-image: radial-gradient(circle, var(--line-strong) 1px, transparent 1px);
+  background-size: 18px 18px;
+  overflow: hidden;
+  touch-action: none;
+  cursor: grab;
+}
+.graph-viewport.is-panning { cursor: grabbing; }
+.graph-viewport svg { width: 100%; height: 100%; display: block; user-select: none; }
+.g-edge { fill: none; stroke: var(--line-strong); stroke-width: 1.8; transition: opacity 150ms ease, stroke 150ms ease; }
+.g-edge.is-hi { stroke: var(--accent); stroke-width: 2.4; }
+.g-edge.is-dim { opacity: 0.22; }
+.g-edge-label { fill: var(--muted); font-size: 10.5px; font-weight: 600; }
+.g-edge-label.is-dim { opacity: 0.22; }
+.g-node { cursor: pointer; outline: none; transition: opacity 150ms ease; }
+.g-node:focus, .g-node:focus-visible { outline: none; }
+.g-node.is-dim { opacity: 0.3; }
+.g-node rect {
+  fill: var(--surface);
+  stroke: var(--line-strong);
+  stroke-width: 1.5;
+  rx: 10;
+  transition: stroke 140ms ease, fill 140ms ease;
+}
+.g-node:hover rect { stroke: var(--brand); }
+.g-node:focus-visible rect { stroke: var(--brand); stroke-width: 2.4; }
+.g-node.is-hi rect { stroke: var(--brand); fill: var(--brand-soft); stroke-width: 1.8; }
+.g-node.is-selected rect { stroke: var(--brand); fill: color-mix(in srgb, var(--brand-soft) 72%, var(--surface)); stroke-width: 2; }
+.g-node text { fill: var(--ink); font-size: 12px; font-weight: 600; pointer-events: none; }
+.g-node.is-selected text { fill: var(--ink); }
+.graph-detail {
+  padding: 13px 16px;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 54px;
+}
+.graph-detail-copy { display: grid; gap: 3px; flex: 1; min-width: 200px; }
+.graph-detail-copy strong { font-size: 13.5px; }
+.graph-detail-copy p { margin: 0; font-size: 13px; color: var(--ink-2); }
+
+/* Comparison */
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 11px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  user-select: none;
+}
+.filter-chip input { margin: 0; accent-color: var(--accent); }
+.filter-chip.is-active {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+.table-shell {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+.cmp-table { width: 100%; border-collapse: collapse; min-width: 520px; }
+.cmp-table th, .cmp-table td {
+  padding: 12px 15px;
+  border-bottom: 1px solid var(--line);
+  border-right: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+.cmp-table th:last-child, .cmp-table td:last-child { border-right: 0; }
+.cmp-table tr:last-child th, .cmp-table tr:last-child td { border-bottom: 0; }
+.cmp-table thead th {
+  background: var(--surface-2);
+  font-weight: 700;
+  color: var(--ink);
+  font-size: 13.5px;
+}
+.cmp-table tbody th {
+  position: sticky;
+  left: 0;
+  background: var(--surface);
+  font-weight: 600;
+  color: var(--ink);
+  min-width: 140px;
+}
+.cmp-table tr.is-diff td { background: color-mix(in srgb, var(--accent-soft) 24%, var(--surface)); }
+.cmp-table tr.cmp-group-row th {
+  position: static;
+  padding: 7px 15px;
+  background: var(--surface-2);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.cell-null { color: var(--muted); font-style: italic; font-size: 12.5px; }
+
+/* Procedure */
+.expected-box {
+  padding: 10px 13px;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--ok-soft) 55%, var(--surface-2));
+  border: 1px solid var(--line);
+  border-left: 2.5px solid var(--ok);
+  font-size: 13.5px;
+  color: var(--ink-2);
+}
+.branch-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  justify-self: start;
+  padding: 5px 11px;
+  border-radius: var(--radius-sm);
+  background: var(--warn-soft);
+  border: 1px solid var(--warn-border);
+  color: var(--warn);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.branch-link:hover { filter: brightness(0.96); }
+
+/* Empty state */
+.empty-state {
+  padding: 36px 20px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  text-align: center;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  color: var(--muted);
+}
+
+/* Citation Dialog (standalone offline mode — native ChatGPT conversation UX) */
+dialog#citation {
+  width: min(760px, calc(100vw - 32px));
+  max-height: 86vh;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.22);
+  overflow: hidden;
+}
+dialog#citation::backdrop { background: rgba(9, 9, 11, 0.54); backdrop-filter: blur(3px); }
+.dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px 20px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+.dialog-head h2 { margin: 0; font-size: 15px; font-weight: 700; letter-spacing: -0.01em; }
+.dialog-body {
+  padding: 18px 22px 26px;
+  max-height: calc(86vh - 58px);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.ctx-turn { display: flex; flex-direction: column; gap: 8px; }
+.ctx-turn.is-user { align-items: flex-end; }
+.ctx-turn.is-ai { align-items: stretch; }
+.ctx-bubble {
+  max-width: min(82%, 560px);
+  padding: 11px 17px;
+  border-radius: 20px;
+  background: var(--surface-2);
+  border: 0;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.72;
+  display: grid;
+  gap: 8px;
+}
+.ctx-quote {
+  padding: 7px 11px;
+  border-left: 2.5px solid var(--accent);
+  border-radius: 0 8px 8px 0;
+  background: color-mix(in srgb, var(--accent-soft) 45%, var(--surface));
+  font-size: 13.5px;
+  color: var(--ink-2);
+  display: grid;
+  gap: 4px;
+}
+.ctx-quote-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--accent);
+}
+.ctx-ai-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.ctx-prose {
+  display: grid;
+  gap: 10px;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.76;
+  color: var(--ink);
+}
+.ctx-prose .rich-body { color: var(--ink); }
+.ctx-prose .rich-body strong { font-weight: 600; }
+.ctx-prose .math-display {
+  border: 0;
+  background: transparent;
+  padding: 4px 2px;
+}
+.ctx-missing {
+  margin: 0;
+  font-size: 13px;
+  font-style: italic;
+  color: var(--muted);
+}
+math .math-boxed {
+  padding: 4px 10px;
+  border: 1.2px solid currentColor;
+  border-radius: 4px;
+}
+math .math-overline,
+math .math-bar {
+  border-top: 0.072em solid currentColor;
+  padding-top: 0.16em;
+  margin-top: 0.1em;
+  padding-inline: 0.04em;
+}
+math .math-overline {
+  padding-inline: 0.06em;
+}
+math mfrac .math-overline,
+math mfrac .math-bar {
+  margin-top: 0.15em;
+  padding-top: 0.14em;
+}
+math .math-underline {
+  border-bottom: 0.072em solid currentColor;
+  padding-bottom: 0.14em;
+  margin-bottom: 0.08em;
+  padding-inline: 0.04em;
+}
+
+/* Learning Path & Quiet Learning Status */
+.learn-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.learn-status::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  flex: none;
+}
+.learn-status[data-status="retained"],
+.learn-status[data-status="verified"] { color: var(--ok); }
+.learn-status[data-status="practiced"] { color: var(--warn); }
+.learn-status[data-status="taught"] { color: var(--ink-2); }
+.learn-status[data-status="next"] { color: var(--ink); font-weight: 600; }
+.learn-status[data-status="planned"] { color: var(--muted); }
+
+.path-summary-grid {
+  padding: 18px 20px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+.path-focus-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+}
+.path-focus-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.path-focus-kicker::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--brand);
+}
+.path-focus-progress {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.path-focus-progress .progress-track {
+  width: 88px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--surface-3);
+  overflow: hidden;
+}
+.path-focus-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px 20px;
+}
+.path-summary-copy {
+  display: grid;
+  min-width: 0;
+  flex: 1 1 320px;
+  gap: 6px;
+}
+.path-focus-title {
+  margin: 0;
+  font-size: clamp(18px, 2.2vw, 21px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+  color: var(--ink);
+}
+.path-focus-goal {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+.path-focus-intro {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.path-summary-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+.path-list-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 4px;
+  padding-inline: 2px;
+}
+.path-timeline-title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--muted);
+  letter-spacing: 0.01em;
+}
+.path-stage-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+.path-stage {
+  scroll-margin-top: 76px;
+  min-width: 0;
+}
+.path-stage-panel {
+  overflow: hidden;
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+.path-stage.is-current .path-stage-panel {
+  border-color: var(--brand-border);
+  box-shadow: 0 2px 10px rgba(24, 24, 27, 0.05);
+}
+.path-stage-summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 48px;
+  padding: 11px 16px;
+  cursor: pointer;
+  user-select: none;
+  transition: background 120ms ease;
+}
+.path-stage-summary::-webkit-details-marker { display: none; }
+.path-stage-summary:hover { background: var(--surface-2); }
+.path-stage-summary::after {
+  content: "";
+  width: 6.5px;
+  height: 6.5px;
+  flex: none;
+  margin-inline-start: 4px;
+  margin-top: -3px;
+  border-right: 1.5px solid var(--muted);
+  border-bottom: 1.5px solid var(--muted);
+  transform: rotate(45deg);
+  transition: transform 150ms ease;
+}
+.path-stage-panel[open] > .path-stage-summary::after {
+  transform: rotate(225deg);
+  margin-top: 3px;
+}
+.path-step-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+}
+.path-stage.is-current .path-step-badge {
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+.path-stage.is-done .path-step-badge {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+.path-stage-title {
+  min-width: 0;
+  flex: 1;
+  font-size: 14.5px;
+  font-weight: 650;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.path-stage .learn-status { flex: none; }
+.path-stage-body {
+  display: grid;
+  gap: 12px;
+  padding: 14px 18px 16px;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}
+.path-stage-goal {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: var(--ink-2);
+}
+.path-stage-goal strong { color: var(--ink); font-weight: 650; }
+.path-checks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.path-checks li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-2);
+  font-size: 13.5px;
+  line-height: 1.5;
+  transition: border-color 120ms ease, background 120ms ease;
+}
+.path-checks li.is-checked {
+  border-color: var(--ok-border);
+  background: color-mix(in srgb, var(--ok-soft) 45%, var(--surface));
+}
+.path-checks li.is-checked label > span {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+.path-checks label {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  cursor: pointer;
+  flex: 1;
+  min-width: 0;
+}
+.path-checks input[type="checkbox"] {
+  margin-top: 3px;
+  accent-color: var(--ok);
+  width: 14px;
+  height: 14px;
+  flex: none;
+  cursor: pointer;
+}
+.path-check-note {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--muted);
+  text-decoration: none;
+}
+.path-resources {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.path-resources li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 10px;
+  padding-top: 7px;
+  border-top: 1px dashed var(--line);
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.path-resource-meta {
+  font-size: 12px;
+  color: var(--muted);
+}
+.path-stage-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.path-foot-left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  min-width: 0;
+}
+.path-topic-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.path-topic-links .btn {
+  min-height: 27px;
+  height: auto;
+  padding: 3px 10px;
+  max-width: 100%;
+  border-radius: 999px;
+  background: var(--surface-2);
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.path-status-select {
+  height: 27px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 550;
+  cursor: pointer;
+  transition: border-color 120ms ease, color 120ms ease;
+}
+.path-status-select:hover {
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+
+@media (max-width: 960px) {
+  .layout-grid.has-toc { grid-template-columns: minmax(0, 1fr); }
+  .toc-aside { position: static; }
+  .toc-card { max-height: min(44dvh, 340px); }
+  .summary-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .topbar-inner { flex-wrap: wrap; }
+  .topbar-title-group { flex: 1 1 0; }
+  .topbar-actions:has(.search-wrap:not([hidden])) { width: 100%; justify-content: space-between; }
+  .search-wrap { flex: 1; }
+  .search-input { width: 100%; }
+}
+</style>
+</head>
+<body>
+@@MARKER@@
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="topbar-title-group">
+      <h1 id="page-title"></h1>
+    </div>
+    <div class="topbar-actions">
+      <div id="search-wrap" class="search-wrap" hidden>
+        <span class="search-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        </span>
+        <input id="search-input" class="search-input" type="search">
+      </div>
+      <button id="toc-toggle" class="btn btn-sm" type="button" hidden></button>
+      <button id="theme" class="btn btn-sm" type="button"></button>
+    </div>
+  </div>
+</header>
+<main class="page-shell">
+  <p id="storage-note" class="storage-banner" role="status" hidden></p>
+  <div id="layout" class="layout-grid">
+    <aside id="toc-aside" class="toc-aside" hidden></aside>
+    <div id="review" class="main-col"></div>
+  </div>
+</main>
+<dialog id="citation" aria-labelledby="source-title">
+  <div class="dialog-head">
+    <h2 id="source-title"></h2>
+    <form method="dialog"><button id="close" class="btn btn-sm" type="submit"></button></form>
+  </div>
+  <div id="context" class="dialog-body"></div>
+</dialog>
+<dialog id="img-lightbox" aria-labelledby="img-lightbox-title">
+  <div class="dialog-head">
+    <h2 id="img-lightbox-title"></h2>
+    <form method="dialog"><button id="img-lightbox-close" class="btn btn-sm" type="submit"></button></form>
+  </div>
+  <div class="lightbox-body"><img id="img-lightbox-img" alt=""></div>
+</dialog>
+<script type="application/json" id="review-data">@@DATA@@</script>
+<script>
+@@COMPONENT_SCRIPT@@
+</script>
+<script>
+"use strict";
+const payload = JSON.parse(document.querySelector("#review-data").textContent);
+const { data, contexts = {}, images = {}, projectId, pageId } = payload;
+const isEn = data.lang === "en";
+const t = (zh, en) => (isEn ? en : zh);
+const root = document.querySelector("#review");
+const tocAside = document.querySelector("#toc-aside");
+const layoutGrid = document.querySelector("#layout");
+
+const { element: el, button: makeBtn, resourceLink, timelineStep, bindTheme, createCitations } = window.ClearChatUI;
+
+// Header & Theme
+document.querySelector("#page-title").textContent = data.title;
+
+const themeBtn = document.querySelector("#theme");
+const topbarEl = document.querySelector(".topbar");
+const isEmbedded = bindTheme(themeBtn, t);
+function syncTopbarVisibility() {
+  if (!isEmbedded || !topbarEl) return;
+  const searchVisible = !document.querySelector("#search-wrap")?.hidden;
+  const tocVisible = !document.querySelector("#toc-toggle")?.hidden;
+  const themeVisible = !themeBtn.hidden;
+  topbarEl.hidden = !(searchVisible || tocVisible || themeVisible);
+}
+syncTopbarVisibility();
+
+const imgLightbox = document.querySelector("#img-lightbox");
+const imgLightboxTitle = document.querySelector("#img-lightbox-title");
+const imgLightboxImg = document.querySelector("#img-lightbox-img");
+document.querySelector("#img-lightbox-close").textContent = t("关闭", "Close");
+function openImageLightbox(src, alt) {
+  imgLightboxTitle.textContent = alt || t("原图预览", "Image preview");
+  imgLightboxImg.src = src;
+  imgLightboxImg.alt = alt || "";
+  imgLightbox.showModal();
+}
+
+// Safe localStorage persistence
+const storageKey = "specleaf:review:" + JSON.stringify([projectId, pageId]);
+const progress = new Map();
+function memoryNotice() {
+  if (isEmbedded) return;
+  const note = document.querySelector("#storage-note");
+  note.textContent = t("进度仅在本次打开时保留", "Progress is kept for this session");
+  note.hidden = false;
+}
+try {
+  const raw = window.localStorage.getItem(storageKey);
+  if (raw) {
+    let saved = null;
+    try { saved = JSON.parse(raw); } catch { saved = null; }
+    if (Array.isArray(saved)) {
+      for (const pair of saved) {
+        if (Array.isArray(pair) && pair.length === 2 && typeof pair[0] === "string" && typeof pair[1] === "string") {
+          progress.set(pair[0], pair[1]);
+        }
+      }
+    }
+  }
+} catch { memoryNotice(); }
+function save(key, value) {
+  progress.set(key, value);
+  try { window.localStorage.setItem(storageKey, JSON.stringify([...progress])); } catch { memoryNotice(); }
+}
+
+// Quiet [1] citations with dual-mode protocol (embedded postMessage vs standalone dialog)
+const { append: appendCitations, numberFor } = createCitations(t, openCitation);
+const dialog = document.querySelector("#citation");
+document.querySelector("#close").textContent = t("关闭", "Close");
+let lastCiteTrigger = null;
+dialog.addEventListener("close", () => { lastCiteTrigger?.focus?.(); lastCiteTrigger = null; });
+
+function parseSelectionPrompt(text) {
+  const m = String(text ?? "").match(/^\s*Selected text:\s*([\s\S]*?)\n+My request:\s*([\s\S]*)$/i);
+  if (!m) return null;
+  const quote = m[1].replace(/^\s*Selection\s*\d+\s*/gim, "").trim();
+  const request = m[2].trim();
+  return quote ? { quote, request } : null;
+}
+
+function looksLikeBareLatexLine(line) {
+  const s = line.trim();
+  if (!s || /[\u3400-\u9fff]/.test(s)) return false;
+  if (/^<\/?[A-Za-z]/.test(s)) return false;
+  if (/\\[A-Za-z]+/.test(s)) return true;
+  return /^[A-Za-z0-9()[\]{}|.,;:′'"+-−*/=<>≤≥≠≈≡^_\sα-ωΑ-Ωπ∞∫∮∑√·×±]+$/.test(s) && /[=<>≤≥≠^_√∫∮∑]/.test(s);
+}
+
+function cleanPlatformDIL(rawText) {
+  let out = String(rawText ?? "").replace(/\r\n?/g, "\n");
+  out = out
+    .replace(/\{#each\b[^}]*\}[\s\S]*?\{\/each\}/g, "")
+    .replace(/<svg\b[\s\S]*?<\/svg>/gi, "")
+    .replace(/<learningviz\b[\s\S]*?<\/learningviz>/gi, "");
+  let idx = 0, rebuilt = "";
+  while (idx < out.length) {
+    const start = out.indexOf("{@body", idx);
+    if (start < 0) { rebuilt += out.slice(idx); break; }
+    rebuilt += out.slice(idx, start);
+    let depth = 0, pos = start, quoted = "";
+    while (pos < out.length) {
+      const ch = out[pos];
+      if (quoted) {
+        if (ch === "\\" && pos + 1 < out.length) { pos += 2; continue; }
+        if (ch === quoted) quoted = "";
+      } else if (ch === '"' || ch === "'" || ch === "`") {
+        quoted = ch;
+      } else if (ch === "{") depth++;
+      else if (ch === "}") { depth--; if (depth === 0) { pos++; break; } }
+      pos++;
+    }
+    idx = pos;
+  }
+  out = rebuilt;
+  let fenced = false;
+  return out.split("\n").map(line => {
+    if (/^\s*```/.test(line)) { fenced = !fenced; return line; }
+    if (fenced) return line;
+    if (/^\s*\{(?:#if\b|:else\b|\/if\b|#each\b|\/each\b|@body\b)/.test(line)) return "";
+    const cleaned = line
+      .replace(/<title\b[^>\n]*>([^<\n]*)<\/title>/gi, (_, t) => (!t.trim() || /^\{[\s\S]*\}$/.test(t.trim()) ? "" : "### " + t.trim()))
+      .replace(/<radio\b[^>\n]*>([^<\n]*)<\/radio>/gi, (_, t) => (!t.trim() || /\{[^}]+\}/.test(t) ? "" : "- " + t.trim()))
+      .replace(/<list-item\b[^>\n]*>/gi, "- ")
+      .replace(/<\/list-item>/gi, "")
+      .replace(/<divider\b[^>\n]*\/?>/gi, "\n---\n")
+      .replace(/<button\b[^>\n]*>[^<\n]*<\/button>/gi, "")
+      .replace(/<(?:input|textarea|icon|spacer|asyncimage|checkbox|memorycite|filecite|cite|math)\b[^>\n]*\/?>/gi, "")
+      .replace(/<\/?(?:box|row|col|column|stack|text|card|grid|grid-item|list|radio-group|caption)\b[^>\n]*\/?>/gi, "")
+      .replace(/^\s+/, "");
+    if (/^\s*\{[^}\n]*(?:===|!==|=>|\?.*:|\.\w+\()[^}\n]*\}\s*$/.test(cleaned)) return "";
+    return cleaned;
+  }).join("\n").replace(/\n{3,}/g, "\n\n").trim();
+}
+
+function preprocessSourceMarkdown(rawText) {
+  const blocks = cleanPlatformDIL(rawText).split(/\n{2,}/);
+  return blocks.map(rawBlock => {
+    const b = rawBlock.trim();
+    if (!b || /^\s*(?:```|\$\$|\\\[)/.test(b)) return b;
+    if (looksLikeBareLatexLine(b)) return "$$\n" + b.replace(/\n+/g, " ") + "\n$$";
+    return b;
+  }).join("\n\n");
+}
+
+function openCitation(alias, trigger) {
+  if (!alias) return;
+  if (window.parent !== window) {
+    window.parent.postMessage({ type: "specleaf-cite", alias }, "*");
+    return;
+  }
+  const n = numberFor(alias) ?? "";
+  lastCiteTrigger = trigger ?? null;
+  const ctxBox = document.querySelector("#context");
+  ctxBox.replaceChildren();
+  const evidence = contexts[alias] ?? {};
+  document.querySelector("#source-title").textContent = evidence.title
+    ? evidence.title + " [" + n + "]"
+    : t("原文依据 ", "Source ") + "[" + n + "]";
+
+  const turns = evidence.turns ?? [
+    { field: "question", role: "user", label: t("用户", "User") },
+    { field: "answer", role: "assistant", label: "AI" },
+    { field: "correction", label: t("后续讨论", "Follow-up") },
+  ].filter(turn => evidence[turn.field]);
+  for (const { field, role, label } of turns) {
+    const isUser = role === "user";
+    const turn = el("article", undefined, ctxBox, isUser ? "ctx-turn is-user" : "ctx-turn is-ai");
+    el("div", label, turn, "ctx-ai-head");
+    const prose = el("div", undefined, turn, isUser ? "ctx-bubble" : "ctx-prose");
+    const body = evidence[field];
+    const sel = isUser && parseSelectionPrompt(body);
+    if (sel) {
+      const qBox = el("div", undefined, prose, "ctx-quote");
+      el("span", t("引用片段", "Quoted snippet"), qBox, "ctx-quote-label");
+      renderRichText(qBox, preprocessSourceMarkdown(sel.quote));
+      if (sel.request) renderRichText(prose, preprocessSourceMarkdown(sel.request));
+    } else {
+      renderRichText(prose, preprocessSourceMarkdown(body));
+    }
+  }
+  if (!turns.length) {
+    el("p", t("当前离线页没有这条原文。", "This source is unavailable offline."), ctxBox, "ctx-missing");
+  }
+
+  dialog.showModal();
+  ctxBox.scrollTop = 0;
+}
+
+// Zero-dependency Pure-DOM LaTeX/Unicode -> Native MathML engine (pure DOM nodes, zero CDN)
+const MATH_NS = "http://www.w3.org/1998/Math/MathML";
+function mEl(tag, text, parent) {
+  const node = document.createElementNS(MATH_NS, tag);
+  if (text !== undefined && text !== null) node.textContent = String(text);
+  if (parent) parent.append(node);
+  return node;
+}
+
+const LATEX_SYM = {
+  alpha: "α", beta: "β", gamma: "γ", delta: "δ", epsilon: "ϵ", varepsilon: "ε",
+  zeta: "ζ", eta: "η", theta: "θ", vartheta: "ϑ", iota: "ι", kappa: "κ",
+  lambda: "λ", mu: "μ", nu: "ν", xi: "ξ", pi: "π", varpi: "ϖ",
+  rho: "ρ", varrho: "ϱ", sigma: "σ", varsigma: "ς", tau: "τ", upsilon: "υ",
+  phi: "ϕ", varphi: "φ", chi: "χ", psi: "ψ", omega: "ω",
+  Gamma: "Γ", Delta: "Δ", Theta: "Θ", Lambda: "Λ", Xi: "Ξ", Pi: "Π",
+  Sigma: "Σ", Upsilon: "Υ", Phi: "Φ", Psi: "Ψ", Omega: "Ω",
+  infty: "∞", partial: "∂", nabla: "∇", ell: "ℓ", hbar: "ℏ", aleph: "ℵ",
+  pm: "±", mp: "∓", times: "×", cdot: "·", div: "÷", ast: "∗", star: "⋆",
+  circ: "∘", bullet: "∙", oplus: "⊕", otimes: "⊗",
+  le: "≤", leq: "≤", ge: "≥", geq: "≥", ne: "≠", neq: "≠",
+  approx: "≈", equiv: "≡", sim: "∼", simeq: "≃", cong: "≅", propto: "∝",
+  to: "→", rightarrow: "→", leftarrow: "←", leftrightarrow: "↔", mapsto: "↦",
+  longrightarrow: "⟶", longleftarrow: "⟵", longleftrightarrow: "⟷",
+  Rightarrow: "⇒", Leftarrow: "⇐", Leftrightarrow: "⇔", iff: "⇔", implies: "⇒",
+  Longrightarrow: "⟹", Longleftarrow: "⟸", Longleftrightarrow: "⟺",
+  uparrow: "↑", downarrow: "↓", updownarrow: "↕", Uparrow: "⇑", Downarrow: "⇓",
+  nearrow: "↗", searrow: "↘", hookrightarrow: "↪",
+  in: "∈", notin: "∉", ni: "∋", subset: "⊂", subseteq: "⊆", supset: "⊃", supseteq: "⊇",
+  subsetneq: "⊊", supsetneq: "⊋", ll: "≪", gg: "≫", triangledown: "▽", triangle: "△",
+  therefore: "∴", because: "∵", degree: "°", nexists: "∄", nmid: "∤",
+  triangleq: "≜", doteq: "≐", coloneqq: "≔", ominus: "⊖", odot: "⊙",
+  imath: "ı", jmath: "ȷ", dagger: "†", ddagger: "‡",
+  cup: "∪", cap: "∩", setminus: "∖", forall: "∀", exists: "∃", emptyset: "∅", varnothing: "∅",
+  angle: "∠", perp: "⊥", parallel: "∥", prime: "′", neg: "¬", land: "∧", lor: "∨",
+  ldots: "…", dots: "…", cdots: "⋯", vdots: "⋮", ddots: "⋱",
+  langle: "⟨", rangle: "⟩", lfloor: "⌊", rfloor: "⌋", lceil: "⌈", rceil: "⌉",
+  vert: "|", lvert: "|", rvert: "|", mid: "∣", Vert: "‖", lVert: "‖", rVert: "‖",
+  backslash: "∖", colon: ":",
+  Re: "Re", Im: "Im",
+};
+const LATEX_FUNCS = new Set([
+  "sin", "cos", "tan", "cot", "sec", "csc", "arcsin", "arccos", "arctan",
+  "sinh", "cosh", "tanh", "coth", "ln", "log", "exp", "arg", "Arg", "Ln",
+  "det", "dim", "ker", "deg", "gcd", "lcm", "mod", "bmod", "Res", "Re", "Im",
+]);
+const LATEX_BIG_MOVABLE = {
+  sum: "∑", prod: "∏", coprod: "∐", bigcup: "⋃", bigcap: "⋂",
+  lim: "lim", limsup: "lim sup", liminf: "lim inf", max: "max", min: "min", sup: "sup", inf: "inf",
+};
+const LATEX_BIG_INT = { int: "∫", iint: "∬", iiint: "∭", oint: "∮", oiint: "∯" };
+const LATEX_ACCENTS = {
+  hat: ["mover", "^"], widehat: ["mover", "^", true], tilde: ["mover", "~"], widetilde: ["mover", "~", true],
+  vec: ["mover", "→", true], dot: ["mover", "˙"], ddot: ["mover", "¨"],
+};
+const LATEX_BB = { C: "ℂ", R: "ℝ", Z: "ℤ", N: "ℕ", Q: "ℚ", H: "ℍ", P: "ℙ", E: "𝔼" };
+const LATEX_CAL = { L: "ℒ", F: "ℱ", O: "𝒪", C: "𝒞", D: "𝒟", H: "ℋ", B: "ℬ", P: "𝒫", R: "ℛ" };
+const LATEX_SPACES = { ",": "0.17em", ":": "0.22em", ";": "0.28em", " ": "0.25em", quad: "1em", qquad: "2em", "!": "-0.12em" };
+const MATH_OPS = new Set(["+", "-", "−", "=", "<", ">", "(", ")", "[", "]", "{", "}", "|", ",", ";", ":", "!", "/", "·", "×", "÷", "±", "∓", "≤", "≥", "≠", "≈", "≡", "→", "←", "↔", "⇒", "⇔", "∈", "∉", "⊂", "⊆", "∪", "∩", "∂", "∇", "∞", "∠", "∥", "⊥", "′"]);
+const FENCE_CHARS = new Set(["(", ")", "[", "]", "{", "}", "|", "‖", "⟨", "⟩", "⌊", "⌋", "⌈", "⌉"]);
+const BIG_OPEN_SIZE = { bigl: "1.15em", Bigl: "1.45em", biggl: "1.8em", Biggl: "2.15em" };
+const BIG_CLOSE_SET = new Set(["bigr", "Bigr", "biggr", "Biggr"]);
+const BIG_SINGLE_SIZE = { big: "1.15em", Big: "1.45em", bigg: "1.8em", Bigg: "2.15em", bigm: "1.15em", Bigm: "1.45em", biggm: "1.8em", Biggm: "2.15em" };
+
+function makeFenceMo(sym, stretchy, minsize) {
+  const mo = mEl("mo", sym);
+  mo.setAttribute("class", "math-fence");
+  mo.setAttribute("stretchy", stretchy ? "true" : "false");
+  if (stretchy) mo.setAttribute("symmetric", "true");
+  if (minsize) mo.setAttribute("minsize", minsize);
+  return mo;
+}
+
+function hasTallMathNode(nodes) {
+  for (const n of nodes) {
+    if (!n || n.nodeType !== 1) continue;
+    const tag = n.localName || n.tagName?.toLowerCase();
+    if (tag === "mfrac" || tag === "msqrt" || tag === "mroot" || tag === "mtable" || tag === "munderover" || tag === "munder" || tag === "mover") return true;
+    if (tag === "mo" && n.getAttribute("largeop") === "true") return true;
+    if (n.childNodes?.length && hasTallMathNode(n.childNodes)) return true;
+  }
+  return false;
+}
+
+function makePairedRow(openSym, innerNodes, closeSym, forceStretch, minsize) {
+  const stretch = Boolean(forceStretch) || hasTallMathNode(innerNodes);
+  const row = mEl("mrow");
+  if (openSym && openSym !== ".") row.append(makeFenceMo(openSym, stretch, stretch ? minsize : undefined));
+  for (const n of innerNodes) row.append(n);
+  if (closeSym && closeSym !== ".") row.append(makeFenceMo(closeSym, stretch, stretch ? minsize : undefined));
+  return row;
+}
+
+function hasMatchingChar(src, startPos, openCh, closeCh) {
+  let depth = 1;
+  let brace = 0;
+  let leftDepth = 0;
+  for (let i = startPos; i < src.length; i++) {
+    const c = src[i];
+    if (c === "\\" && i + 1 < src.length) {
+      if (src.startsWith("\\left", i) && !/[A-Za-z]/.test(src[i + 5] || "")) { leftDepth++; i += 4; continue; }
+      if (src.startsWith("\\right", i) && !/[A-Za-z]/.test(src[i + 6] || "")) {
+        if (leftDepth === 0) return false;
+        leftDepth--; i += 5; continue;
+      }
+      i++;
+      continue;
+    }
+    if (c === "{") { brace++; continue; }
+    if (c === "}") { if (brace === 0) return false; brace--; continue; }
+    if (brace > 0 || leftDepth > 0) continue;
+    if (c === openCh) depth++;
+    else if (c === closeCh) {
+      depth--;
+      if (depth === 0) return true;
+    } else if (depth === 1 && ((openCh === "(" && c === "]") || (openCh === "[" && c === ")"))) {
+      return false;
+    }
+  }
+  return false;
+}
+
+function hasMatchingToken(src, startPos, closeTok, openTok) {
+  let depth = 1;
+  let brace = 0;
+  let paren = 0;
+  let bracket = 0;
+  let leftDepth = 0;
+  let hasContent = false;
+  for (let i = startPos; i < src.length; i++) {
+    const c = src[i];
+    if (c === "\\" && i + 1 < src.length) {
+      if (src.startsWith("\\left", i) && !/[A-Za-z]/.test(src[i + 5] || "")) { leftDepth++; hasContent = true; i += 4; continue; }
+      if (src.startsWith("\\right", i) && !/[A-Za-z]/.test(src[i + 6] || "")) {
+        if (leftDepth === 0) return false;
+        leftDepth--; i += 5; continue;
+      }
+      if (brace === 0 && leftDepth === 0 && paren === 0 && bracket === 0) {
+        if (closeTok === "\\bigr*" && /^\\(?:bigr|Bigr|biggr|Biggr)(?![A-Za-z])/.test(src.slice(i))) {
+          depth--;
+          if (depth === 0) return true;
+          i += 4;
+          continue;
+        }
+        if (openTok === "\\bigl*" && /^\\(?:bigl|Bigl|biggl|Biggl)(?![A-Za-z])/.test(src.slice(i))) {
+          depth++;
+          i += 4;
+          continue;
+        }
+        if (closeTok.startsWith("\\") && src.startsWith(closeTok, i) && !/[A-Za-z]/.test(src[i + closeTok.length] || "")) {
+          if (openTok === closeTok) return hasContent;
+          depth--;
+          if (depth === 0) return true;
+          i += closeTok.length - 1;
+          continue;
+        }
+        if (openTok && openTok !== closeTok && openTok.startsWith("\\") && src.startsWith(openTok, i) && !/[A-Za-z]/.test(src[i + openTok.length] || "")) {
+          depth++;
+          i += openTok.length - 1;
+          continue;
+        }
+      }
+      hasContent = true;
+      i++;
+      continue;
+    }
+    if (c === "{") { brace++; hasContent = true; continue; }
+    if (c === "}") { if (brace === 0) return false; brace--; continue; }
+    if (brace > 0 || leftDepth > 0) continue;
+    if (openTok === closeTok) {
+      if (c === "(") { paren++; hasContent = true; continue; }
+      if (c === ")") { if (paren === 0) return false; paren--; continue; }
+      if (c === "[") { bracket++; hasContent = true; continue; }
+      if (c === "]") { if (bracket === 0) return false; bracket--; continue; }
+      if (paren > 0 || bracket > 0) continue;
+      if (closeTok === "|" && c === "|") return hasContent;
+      if (c === "=" || c === "<" || c === ">" || c === "," || c === ";") return false;
+      if (!/\s/.test(c)) hasContent = true;
+    }
+  }
+  return false;
+}
+
+function matchStopToken(p, stopToken) {
+  if (!stopToken) return false;
+  if (stopToken === "\\bigr*") return /^\\(?:bigr|Bigr|biggr|Biggr)(?![A-Za-z])/.test(p.src.slice(p.pos));
+  if (stopToken.startsWith("\\")) {
+    return p.src.startsWith(stopToken, p.pos) && !/[A-Za-z]/.test(p.src[p.pos + stopToken.length] || "");
+  }
+  return p.src.startsWith(stopToken, p.pos);
+}
+
+function skipMathWs(p) {
+  while (p.pos < p.src.length && /\s/.test(p.src[p.pos])) p.pos++;
+}
+
+function readBalancedText(p) {
+  skipMathWs(p);
+  if (p.src[p.pos] !== "{") return p.src[p.pos++] ?? "";
+  p.pos++;
+  let out = "";
+  let depth = 1;
+  while (p.pos < p.src.length && depth > 0) {
+    const ch = p.src[p.pos++];
+    if (ch === "\\" && p.pos < p.src.length) {
+      out += ch + p.src[p.pos++];
+    } else if (ch === "{") {
+      depth++;
+      out += ch;
+    } else if (ch === "}") {
+      depth--;
+      if (depth > 0) out += ch;
+    } else {
+      out += ch;
+    }
+  }
+  return out;
+}
+
+function splitTopLevel(str, sep) {
+  const parts = [];
+  let cur = "";
+  let brace = 0;
+  let env = 0;
+  for (let i = 0; i < str.length; i++) {
+    if (str.startsWith("\\begin{", i)) env++;
+    else if (str.startsWith("\\end{", i) && env > 0) env--;
+    if (str[i] === "\\" && sep !== "\\\\" && i + 1 < str.length) {
+      cur += str[i] + str[++i];
+      continue;
+    }
+    if (str[i] === "{") brace++;
+    else if (str[i] === "}" && brace > 0) brace--;
+    if (brace === 0 && env === 0 && str.startsWith(sep, i)) {
+      parts.push(cur);
+      cur = "";
+      i += sep.length - 1;
+      continue;
+    }
+    cur += str[i];
+  }
+  parts.push(cur);
+  return parts;
+}
+
+function readDelimToken(p) {
+  skipMathWs(p);
+  if (p.pos >= p.src.length) return "";
+  if (p.src[p.pos] === "\\") {
+    p.pos++;
+    if (p.pos >= p.src.length) return "";
+    const ch = p.src[p.pos];
+    if (!/[A-Za-z]/.test(ch)) {
+      p.pos++;
+      if (ch === "|") return "‖";
+      return ch;
+    }
+    let name = "";
+    while (p.pos < p.src.length && /[A-Za-z]/.test(p.src[p.pos])) name += p.src[p.pos++];
+    return LATEX_SYM[name] ?? name;
+  }
+  return p.src[p.pos++];
+}
+
+function wrapMrow(nodes) {
+  if (nodes.length === 1) return nodes[0];
+  const row = mEl("mrow");
+  for (const n of nodes) row.append(n);
+  return row;
+}
+
+function parseMathArg(p, display, depth) {
+  skipMathWs(p);
+  if (p.pos >= p.src.length) return mEl("mrow");
+  if (p.src[p.pos] === "{") {
+    p.pos++;
+    const items = parseMathSeq(p, display, depth + 1, "}");
+    if (p.src[p.pos] === "}") p.pos++;
+    return wrapMrow(items);
+  }
+  const atom = parseMathAtom(p, display, depth + 1);
+  return atom ? atom.node : mEl("mrow");
+}
+
+function parseMathAtom(p, display, depth) {
+  skipMathWs(p);
+  if (p.pos >= p.src.length || depth > 14) return null;
+  const ch = p.src[p.pos];
+
+  if (ch === "{") {
+    p.pos++;
+    const items = parseMathSeq(p, display, depth + 1, "}");
+    if (p.src[p.pos] === "}") p.pos++;
+    return { node: wrapMrow(items), movable: false };
+  }
+
+  if (ch === "\\") {
+    p.pos++;
+    if (p.pos >= p.src.length) return null;
+    const next = p.src[p.pos];
+    if (!/[A-Za-z]/.test(next)) {
+      p.pos++;
+      if (next in LATEX_SPACES) {
+        const sp = mEl("mspace");
+        sp.setAttribute("width", LATEX_SPACES[next]);
+        return { node: sp, movable: false };
+      }
+      if (next === "|") {
+        if (hasMatchingToken(p.src, p.pos, "\\|", "\\|")) {
+          const inner = parseMathSeq(p, display, depth + 1, "\\|");
+          if (p.src.startsWith("\\|", p.pos)) p.pos += 2;
+          return { node: makePairedRow("‖", inner, "‖", false), movable: false };
+        }
+        return { node: makeFenceMo("‖", false), movable: false };
+      }
+      if (next === "{" || next === "}") return { node: makeFenceMo(next, false), movable: false };
+      if (next === "\\") return { node: mEl("mspace"), movable: false };
+      return { node: mEl("mo", next), movable: false };
+    }
+    let cmd = "";
+    while (p.pos < p.src.length && /[A-Za-z]/.test(p.src[p.pos])) cmd += p.src[p.pos++];
+
+    if (cmd === "limits" || cmd === "nolimits" || cmd === "displaystyle" || cmd === "textstyle" || cmd === "scriptstyle" || cmd === "scriptscriptstyle") {
+      return parseMathAtom(p, cmd === "displaystyle" ? true : (cmd === "textstyle" || cmd === "scriptstyle" || cmd === "scriptscriptstyle") ? false : display, depth + 1);
+    }
+    if (cmd in LATEX_SPACES) {
+      const sp = mEl("mspace");
+      sp.setAttribute("width", LATEX_SPACES[cmd]);
+      return { node: sp, movable: false };
+    }
+    if (cmd === "frac" || cmd === "dfrac" || cmd === "tfrac") {
+      const num = parseMathArg(p, cmd === "dfrac" ? true : display, depth + 1);
+      const den = parseMathArg(p, cmd === "dfrac" ? true : display, depth + 1);
+      const frac = mEl("mfrac");
+      frac.append(num, den);
+      return { node: frac, movable: false };
+    }
+    if (cmd === "binom" || cmd === "dbinom" || cmd === "tbinom") {
+      const top = parseMathArg(p, cmd === "dbinom" ? true : display, depth + 1);
+      const bot = parseMathArg(p, cmd === "dbinom" ? true : display, depth + 1);
+      const frac = mEl("mfrac");
+      frac.setAttribute("linethickness", "0");
+      frac.append(top, bot);
+      return { node: makePairedRow("(", [frac], ")", true), movable: false };
+    }
+    if (cmd === "sqrt") {
+      skipMathWs(p);
+      let idxNode = null;
+      if (p.src[p.pos] === "[") {
+        p.pos++;
+        const idxItems = parseMathSeq(p, false, depth + 1, "]");
+        if (p.src[p.pos] === "]") p.pos++;
+        idxNode = wrapMrow(idxItems);
+      }
+      const rad = parseMathArg(p, display, depth + 1);
+      if (idxNode) {
+        const rootNode = mEl("mroot");
+        rootNode.append(rad, idxNode);
+        return { node: rootNode, movable: false };
+      }
+      const sq = mEl("msqrt");
+      sq.append(rad);
+      return { node: sq, movable: false };
+    }
+    if (cmd === "boxed") {
+      const inner = parseMathArg(p, display, depth + 1);
+      const row = mEl("mrow");
+      row.setAttribute("class", "math-boxed");
+      row.append(inner);
+      return { node: row, movable: false };
+    }
+    if (cmd === "overline" || cmd === "bar" || cmd === "underline") {
+      const base = parseMathArg(p, display, depth + 1);
+      const row = mEl("mrow");
+      row.setAttribute("class", cmd === "underline" ? "math-underline" : cmd === "bar" ? "math-bar" : "math-overline");
+      row.append(base);
+      return { node: row, movable: false };
+    }
+    if (cmd === "phantom" || cmd === "hphantom" || cmd === "vphantom") {
+      const ph = mEl("mphantom");
+      ph.append(parseMathArg(p, display, depth + 1));
+      return { node: ph, movable: false };
+    }
+    if (cmd === "overbrace" || cmd === "underbrace") {
+      const base = parseMathArg(p, display, depth + 1);
+      const isOver = cmd === "overbrace";
+      const wrap = mEl(isOver ? "mover" : "munder");
+      wrap.setAttribute(isOver ? "accent" : "accentunder", "true");
+      const brace = mEl("mo", isOver ? "⏞" : "⏟");
+      brace.setAttribute("stretchy", "true");
+      wrap.append(base, brace);
+      skipMathWs(p);
+      if ((isOver && p.src[p.pos] === "^") || (!isOver && p.src[p.pos] === "_")) {
+        p.pos++;
+        const label = parseMathArg(p, false, depth + 1);
+        const outer = mEl(isOver ? "mover" : "munder");
+        outer.append(wrap, label);
+        return { node: outer, movable: false };
+      }
+      return { node: wrap, movable: true };
+    }
+    if (cmd === "overset" || cmd === "underset") {
+      const script = parseMathArg(p, false, depth + 1);
+      const base = parseMathArg(p, display, depth + 1);
+      const wrap = mEl(cmd === "overset" ? "mover" : "munder");
+      wrap.append(base, script);
+      return { node: wrap, movable: false };
+    }
+    if (cmd === "xrightarrow" || cmd === "xleftarrow") {
+      skipMathWs(p);
+      let under = null;
+      if (p.src[p.pos] === "[") {
+        p.pos++;
+        const items = parseMathSeq(p, false, depth + 1, "]");
+        if (p.src[p.pos] === "]") p.pos++;
+        under = wrapMrow(items);
+      }
+      const over = parseMathArg(p, false, depth + 1);
+      const arrow = mEl("mo", cmd === "xrightarrow" ? "⟶" : "⟵");
+      arrow.setAttribute("stretchy", "true");
+      const wrap = mEl(under ? "munderover" : "mover");
+      if (under) wrap.append(arrow, under, over);
+      else wrap.append(arrow, over);
+      return { node: wrap, movable: false };
+    }
+    if (cmd in LATEX_ACCENTS) {
+      const [tag, sym, stretchy] = LATEX_ACCENTS[cmd];
+      const base = parseMathArg(p, display, depth + 1);
+      const acc = mEl(tag);
+      acc.setAttribute(tag === "mover" ? "accent" : "accentunder", "true");
+      const mo = mEl("mo", sym);
+      mo.setAttribute("class", "math-accent");
+      if (stretchy) mo.setAttribute("stretchy", "true");
+      acc.append(base, mo);
+      return { node: acc, movable: false };
+    }
+    if (cmd === "text" || cmd === "textrm" || cmd === "mbox" || cmd === "textsf" || cmd === "texttt" || cmd === "textbf" || cmd === "textit") {
+      const mt = mEl("mtext", readBalancedText(p));
+      if (cmd === "textbf") mt.setAttribute("style", "font-weight:700");
+      else if (cmd === "textit") mt.setAttribute("style", "font-style:italic");
+      return { node: mt, movable: false };
+    }
+    if (cmd === "mathrm" || cmd === "operatorname") {
+      let movable = false;
+      if (cmd === "operatorname" && p.src[p.pos] === "*") {
+        p.pos++;
+        movable = true;
+      }
+      const mi = mEl(movable ? "mo" : "mi", readBalancedText(p));
+      mi.setAttribute("mathvariant", "normal");
+      return { node: mi, movable };
+    }
+    if (cmd === "mathbf" || cmd === "boldsymbol" || cmd === "bm") {
+      const inner = parseMathArg(p, display, depth + 1);
+      const row = mEl("mrow");
+      row.setAttribute("mathvariant", "bold");
+      row.append(inner);
+      return { node: row, movable: false };
+    }
+    if (cmd === "mathbb") {
+      const txt = readBalancedText(p).trim();
+      const mapped = [...txt].map(c => LATEX_BB[c] ?? c).join("");
+      const mi = mEl("mi", mapped);
+      mi.setAttribute("mathvariant", "normal");
+      return { node: mi, movable: false };
+    }
+    if (cmd === "mathcal") {
+      const txt = readBalancedText(p).trim();
+      const mapped = [...txt].map(c => LATEX_CAL[c] ?? c).join("");
+      return { node: mEl("mi", mapped), movable: false };
+    }
+    if (cmd === "left") {
+      const openDelim = readDelimToken(p);
+      const inner = parseMathSeq(p, display, depth + 1, "\\right");
+      let closeDelim = "";
+      if (p.src.startsWith("\\right", p.pos)) {
+        p.pos += 6;
+        closeDelim = readDelimToken(p);
+      }
+      return { node: makePairedRow(openDelim, inner, closeDelim, true), movable: false };
+    }
+    if (cmd in BIG_OPEN_SIZE) {
+      const openDelim = readDelimToken(p);
+      const minsize = BIG_OPEN_SIZE[cmd];
+      if (hasMatchingToken(p.src, p.pos, "\\bigr*", "\\bigl*")) {
+        const inner = parseMathSeq(p, display, depth + 1, "\\bigr*");
+        let closeDelim = "";
+        const closeMatch = /^\\(?:bigr|Bigr|biggr|Biggr)(?![A-Za-z])/.exec(p.src.slice(p.pos));
+        if (closeMatch) {
+          p.pos += closeMatch[0].length;
+          closeDelim = readDelimToken(p);
+        }
+        return { node: makePairedRow(openDelim, inner, closeDelim, cmd !== "bigl", minsize), movable: false };
+      }
+      return { node: makeFenceMo(openDelim || "", false), movable: false };
+    }
+    if (BIG_CLOSE_SET.has(cmd) || cmd in BIG_SINGLE_SIZE) {
+      const delim = readDelimToken(p);
+      const minsize = BIG_SINGLE_SIZE[cmd];
+      const mo = makeFenceMo(delim || "", Boolean(minsize), minsize);
+      if (minsize) mo.setAttribute("style", `font-size:${minsize};vertical-align:middle`);
+      return { node: mo, movable: false };
+    }
+    if (cmd === "lvert" && hasMatchingToken(p.src, p.pos, "\\rvert", "\\lvert")) {
+      const inner = parseMathSeq(p, display, depth + 1, "\\rvert");
+      if (matchStopToken(p, "\\rvert")) p.pos += 6;
+      return { node: makePairedRow("|", inner, "|", false), movable: false };
+    }
+    if (cmd === "lVert" && hasMatchingToken(p.src, p.pos, "\\rVert", "\\lVert")) {
+      const inner = parseMathSeq(p, display, depth + 1, "\\rVert");
+      if (matchStopToken(p, "\\rVert")) p.pos += 6;
+      return { node: makePairedRow("‖", inner, "‖", false), movable: false };
+    }
+    if (cmd === "vert" && hasMatchingToken(p.src, p.pos, "\\vert", "\\vert")) {
+      const inner = parseMathSeq(p, display, depth + 1, "\\vert");
+      if (matchStopToken(p, "\\vert")) p.pos += 5;
+      return { node: makePairedRow("|", inner, "|", false), movable: false };
+    }
+    if (cmd === "Vert" && hasMatchingToken(p.src, p.pos, "\\Vert", "\\Vert")) {
+      const inner = parseMathSeq(p, display, depth + 1, "\\Vert");
+      if (matchStopToken(p, "\\Vert")) p.pos += 5;
+      return { node: makePairedRow("‖", inner, "‖", false), movable: false };
+    }
+    if (cmd === "begin") {
+      const envName = readBalancedText(p).trim();
+      if (envName === "array") {
+        skipMathWs(p);
+        if (p.src[p.pos] === "{") readBalancedText(p);
+      }
+      const endTag = `\\end{${envName}}`;
+      const endIdx = p.src.indexOf(endTag, p.pos);
+      const body = endIdx >= 0 ? p.src.slice(p.pos, endIdx) : p.src.slice(p.pos);
+      p.pos = endIdx >= 0 ? endIdx + endTag.length : p.src.length;
+      const table = mEl("mtable");
+      const rawRows = splitTopLevel(body.trim(), "\\\\");
+      for (const r of rawRows) {
+        if (!r.trim()) continue;
+        const mtr = mEl("mtr", undefined, table);
+        const cells = splitTopLevel(r, "&");
+        for (const c of cells) {
+          const mtd = mEl("mtd", undefined, mtr);
+          const sub = { src: c.trim(), pos: 0 };
+          for (const n of parseMathSeq(sub, false, depth + 1, null)) mtd.append(n);
+        }
+      }
+      const delimMap = { cases: ["{", ""], pmatrix: ["(", ")"], bmatrix: ["[", "]"], vmatrix: ["|", "|"], Vmatrix: ["‖", "‖"] };
+      const pair = delimMap[envName];
+      if (pair) {
+        const row = mEl("mrow");
+        if (pair[0]) { const mo = mEl("mo", pair[0], row); mo.setAttribute("stretchy", "true"); }
+        row.append(table);
+        if (pair[1]) { const mo = mEl("mo", pair[1], row); mo.setAttribute("stretchy", "true"); }
+        return { node: row, movable: false };
+      }
+      return { node: table, movable: false };
+    }
+    if (cmd in LATEX_BIG_MOVABLE) {
+      const isWord = /^[a-z]/i.test(LATEX_BIG_MOVABLE[cmd]);
+      const op = mEl("mo", LATEX_BIG_MOVABLE[cmd]);
+      if (!isWord) op.setAttribute("largeop", "true");
+      return { node: op, movable: true };
+    }
+    if (cmd in LATEX_BIG_INT) {
+      const op = mEl("mo", LATEX_BIG_INT[cmd]);
+      op.setAttribute("largeop", "true");
+      return { node: op, movable: false };
+    }
+    if (LATEX_FUNCS.has(cmd)) {
+      const mi = mEl("mi", cmd);
+      mi.setAttribute("mathvariant", "normal");
+      return { node: mi, movable: false };
+    }
+    if (cmd in LATEX_SYM) {
+      const sym = LATEX_SYM[cmd];
+      const tag = /^[A-Za-zα-ωΑ-Ωϵεϑϖϱςϕφℓℏℵ]/.test(sym) ? "mi" : "mo";
+      const node = tag === "mo" && FENCE_CHARS.has(sym) ? makeFenceMo(sym, false) : mEl(tag, sym);
+      if (cmd === "Re" || cmd === "Im") node.setAttribute("mathvariant", "normal");
+      return { node, movable: false };
+    }
+    return { node: mEl("mi", cmd), movable: false };
+  }
+
+  // Unicode radical √3, √(x+1), √{x+1}
+  if (ch === "√") {
+    p.pos++;
+    skipMathWs(p);
+    let rad;
+    if (p.src[p.pos] === "{") {
+      rad = parseMathArg(p, display, depth + 1);
+    } else if (p.src[p.pos] === "(") {
+      p.pos++;
+      const items = parseMathSeq(p, display, depth + 1, ")");
+      if (p.src[p.pos] === ")") p.pos++;
+      rad = wrapMrow(items);
+    } else {
+      const inner = parseMathAtom(p, display, depth + 1);
+      rad = inner ? inner.node : mEl("mrow");
+    }
+    const sq = mEl("msqrt");
+    sq.append(rad);
+    return { node: sq, movable: false };
+  }
+
+  // Unicode big operators (∮, ∫, ∑, ∏)
+  if (ch === "∑" || ch === "∏") {
+    p.pos++;
+    const op = mEl("mo", ch);
+    op.setAttribute("largeop", "true");
+    return { node: op, movable: true };
+  }
+  if (ch === "∫" || ch === "∬" || ch === "∭" || ch === "∮") {
+    p.pos++;
+    const op = mEl("mo", ch);
+    op.setAttribute("largeop", "true");
+    return { node: op, movable: false };
+  }
+
+  // Numbers
+  if (/[0-9]/.test(ch)) {
+    let num = "";
+    while (p.pos < p.src.length && /[0-9.]/.test(p.src[p.pos])) num += p.src[p.pos++];
+    return { node: mEl("mn", num), movable: false };
+  }
+
+  // CJK / non-math prose text inside a formula
+  if (/[\u3400-\u9fff\u3000-\u303f\uff00-\uffef]/.test(ch)) {
+    let txt = "";
+    while (p.pos < p.src.length && /[\u3400-\u9fff\u3000-\u303f\uff00-\uffef]/.test(p.src[p.pos])) {
+      txt += p.src[p.pos++];
+    }
+    return { node: mEl("mtext", txt), movable: false };
+  }
+
+  // Paired delimiters: (...) / [...] / |...| grouped as a single <mrow> atom so left & right match identically and scripts attach to the pair
+  if (ch === "(" && hasMatchingChar(p.src, p.pos + 1, "(", ")")) {
+    p.pos++;
+    const inner = parseMathSeq(p, display, depth + 1, ")");
+    if (p.src[p.pos] === ")") p.pos++;
+    return { node: makePairedRow("(", inner, ")", false), movable: false };
+  }
+  if (ch === "[" && hasMatchingChar(p.src, p.pos + 1, "[", "]")) {
+    p.pos++;
+    const inner = parseMathSeq(p, display, depth + 1, "]");
+    if (p.src[p.pos] === "]") p.pos++;
+    return { node: makePairedRow("[", inner, "]", false), movable: false };
+  }
+  if (ch === "|" && hasMatchingToken(p.src, p.pos + 1, "|", "|")) {
+    p.pos++;
+    const inner = parseMathSeq(p, display, depth + 1, "|");
+    if (p.src[p.pos] === "|") p.pos++;
+    return { node: makePairedRow("|", inner, "|", false), movable: false };
+  }
+
+  // Operators & punctuation
+  if (MATH_OPS.has(ch)) {
+    p.pos++;
+    if (FENCE_CHARS.has(ch)) return { node: makeFenceMo(ch, false), movable: false };
+    return { node: mEl("mo", ch === "-" ? "−" : ch), movable: false };
+  }
+
+  // Identifiers (single Latin/Greek letter, or upright known word like Arg/Re/Im/Res/sin/cos/ln)
+  if (/[A-Za-zα-ωΑ-Ω]/.test(ch)) {
+    const rest = p.src.slice(p.pos);
+    const wordMatch = /^(sin|cos|tan|cot|sec|csc|sinh|cosh|tanh|ln|log|exp|Arg|arg|Ln|Re|Im|Res|lim|max|min|sup|inf|det)\b/.exec(rest);
+    if (wordMatch) {
+      const w = wordMatch[1];
+      p.pos += w.length;
+      if (w === "lim" || w === "max" || w === "min" || w === "sup" || w === "inf") {
+        return { node: mEl("mo", w), movable: true };
+      }
+      const mi = mEl("mi", w);
+      mi.setAttribute("mathvariant", "normal");
+      return { node: mi, movable: false };
+    }
+    p.pos++;
+    return { node: mEl("mi", ch), movable: false };
+  }
+
+  p.pos++;
+  return { node: mEl("mo", ch), movable: false };
+}
+
+function parseMathSeq(p, display, depth, stopToken) {
+  const nodes = [];
+  while (p.pos < p.src.length) {
+    skipMathWs(p);
+    if (p.pos >= p.src.length) break;
+    if (matchStopToken(p, stopToken)) break;
+    if (!stopToken && p.src[p.pos] === "}") { p.pos++; break; }
+    if (p.src.startsWith("\\right", p.pos)) break;
+    const before = p.pos;
+    const atom = parseMathAtom(p, display, depth);
+    if (!atom) {
+      if (p.pos === before) p.pos++;
+      continue;
+    }
+    let node = atom.node;
+    let subNode = null;
+    let supNode = null;
+
+    // Collect trailing primes (f', f'') and _ / ^ scripts in either order
+    let primes = "";
+    while (p.src[p.pos] === "'") { primes += "′"; p.pos++; }
+    if (primes) supNode = mEl("mo", primes);
+
+    for (let k = 0; k < 4; k++) {
+      skipMathWs(p);
+      if (p.src.startsWith("\\limits", p.pos)) { p.pos += 7; continue; }
+      if (p.src.startsWith("\\nolimits", p.pos)) { p.pos += 9; continue; }
+      if (p.src[p.pos] === "_" && !subNode) {
+        p.pos++;
+        subNode = parseMathArg(p, false, depth + 1);
+      } else if (p.src[p.pos] === "^" && !supNode) {
+        p.pos++;
+        supNode = parseMathArg(p, false, depth + 1);
+      } else {
+        break;
+      }
+    }
+
+    if (subNode && supNode) {
+      const wrap = mEl(atom.movable && display ? "munderover" : "msubsup");
+      wrap.append(node, subNode, supNode);
+      node = wrap;
+    } else if (subNode) {
+      const wrap = mEl(atom.movable && display ? "munder" : "msub");
+      wrap.append(node, subNode);
+      node = wrap;
+    } else if (supNode) {
+      const wrap = mEl(atom.movable && display ? "mover" : "msup");
+      wrap.append(node, supNode);
+      node = wrap;
+    }
+    nodes.push(node);
+    if (p.pos === before) p.pos++;
+  }
+  return nodes;
+}
+
+function appendMathML(parent, rawExpr, display = false) {
+  const cleaned = String(rawExpr ?? "").trim()
+    .replace(/^\$\$([\s\S]*)\$\$$/, "$1")
+    .replace(/^\\\[([\s\S]*)\\\]$/, "$1")
+    .replace(/^\\\(([\s\S]*)\\\)$/, "$1")
+    .replace(/^\$([^$]*)\$$/, "$1")
+    .trim();
+  if (!cleaned) return;
+  const math = mEl("math");
+  math.setAttribute("display", display ? "block" : "inline");
+  const p = { src: cleaned, pos: 0 };
+  const nodes = parseMathSeq(p, display, 0, null);
+  if (nodes.length > 1) math.append(wrapMrow(nodes));
+  else if (nodes.length === 1) math.append(nodes[0]);
+  parent.append(math);
+}
+
+// Zero-dependency safe rich-text formatter (supports code blocks, display/inline MathML, lists, blockquotes, **bold**, `code`)
+function appendInline(parent, text) {
+  const src = String(text ?? "");
+  const tokenRe = /(\\\$|`[^`\n]+?`|\*\*[^*\n]+?\*\*|\$\$[^$\n]+?\$\$|\\\[[^\n]+?\\\]|\\\([^\n]+?\\\)|\$(?:(?=[^$\n]*\\[a-zA-Z])(?:\\\$|[^$\n])+?|(?!\s)(?:\\\$|[^$\n])+?(?<!\s))\$|\[(?<linkLabel>[^\]\n]+)\]\(\s*(?:<(?<angle>[^>\n]+)>|(?<plain>[^\s)]+))(?:\s+"[^"\n]*")?\s*\))/g;
+  let last = 0;
+  let match;
+  while ((match = tokenRe.exec(src)) !== null) {
+    if (match.index > last) parent.append(document.createTextNode(src.slice(last, match.index)));
+    const token = match[0];
+    if (token === "\\$") {
+      parent.append(document.createTextNode("$"));
+    } else if (token.startsWith("`") && token.endsWith("`")) {
+      el("code", token.slice(1, -1), parent, "inline-code");
+    } else if (match.groups.linkLabel !== undefined) {
+      resourceLink(parent, match.groups.linkLabel, match.groups.angle || match.groups.plain);
+    } else if (token.startsWith("**") && token.endsWith("**")) {
+      const strong = el("strong", undefined, parent);
+      appendInline(strong, token.slice(2, -2));
+    } else if (token.startsWith("$$") && token.endsWith("$$")) {
+      appendMathML(parent, token.slice(2, -2), true);
+    } else if (token.startsWith("\\[") && token.endsWith("\\]")) {
+      appendMathML(parent, token.slice(2, -2), true);
+    } else if (token.startsWith("\\(") && token.endsWith("\\)")) {
+      appendMathML(parent, token.slice(2, -2), false);
+    } else if (token.startsWith("$") && token.endsWith("$")) {
+      appendMathML(parent, token.slice(1, -1), false);
+    }
+    last = match.index + token.length;
+  }
+  if (last < src.length) parent.append(document.createTextNode(src.slice(last)));
+}
+
+function appendMathText(parent, text) {
+  const raw = String(text ?? "").replace(/\r\n?/g, "\n").trim();
+  if (!raw) return;
+  // Keep \begin{...}...\end{...} intact; otherwise render each non-empty line as its own MathML display block
+  if (/\\begin\{/.test(raw)) {
+    appendMathML(parent, raw, true);
+    return;
+  }
+  for (const line of raw.split("\n")) {
+    const trimmed = line.trim();
+    if (!trimmed) continue;
+    appendMathML(parent, trimmed, true);
+  }
+}
+
+function collectGroups(items) {
+  const seen = new Set();
+  const out = [];
+  for (const item of items ?? []) {
+    if (item?.group && !seen.has(item.group)) {
+      seen.add(item.group);
+      out.push(item.group);
+    }
+  }
+  return out;
+}
+
+function renderGroupFilterBar(parent, groups, countFor, totalCount, activeGroup, onSelect) {
+  const nonEmpty = groups.filter(g => countFor(g) > 0);
+  if (nonEmpty.length < 2) return null;
+  const bar = el("div", undefined, parent, "group-filter-bar");
+  bar.setAttribute("role", "group");
+  bar.setAttribute("aria-label", t("按章节或模块筛选", "Filter by chapter or section"));
+
+  const addChip = (label, value, count) => {
+    const chip = el("button", undefined, bar, "group-chip");
+    chip.type = "button";
+    chip.setAttribute("aria-pressed", String(activeGroup === value));
+    el("span", label, chip);
+    if (typeof count === "number") el("span", `(${count})`, chip, "group-chip-count");
+    chip.addEventListener("click", () => onSelect(value));
+  };
+
+  addChip(t("全部", "All"), "", totalCount);
+  for (const g of nonEmpty) addChip(g, g, countFor(g));
+  return bar;
+}
+
+function renderRichText(parent, rawText, refs) {
+  const wrap = el("div", undefined, parent, "rich-body");
+  const src = String(rawText ?? "").replace(/\r\n?/g, "\n").trim();
+  const lines = src.split("\n");
+  const imageLine = /^\s*!\[([^\]]*)\]\(\s*(?:<([^>]+)>|(data:image\/[^)]+|[^\s)]+))\s*\)\s*$/i;
+  let i = 0;
+  let lastTextNodeContainer = null;
+
+  while (i < lines.length) {
+    const line = lines[i];
+    if (!line.trim()) { i++; continue; }
+
+    // Fenced code block
+    const fence = line.match(/^```([\w.+-]*)\s*$/);
+    if (fence) {
+      const lang = fence[1] || "code";
+      const codeLines = [];
+      i++;
+      while (i < lines.length && !/^```\s*$/.test(lines[i])) { codeLines.push(lines[i]); i++; }
+      if (i < lines.length) i++;
+      const codeText = codeLines.join("\n");
+      const box = el("div", undefined, wrap, "code-wrap");
+      const head = el("div", undefined, box, "code-head");
+      el("span", lang, head);
+      const copyBtn = el("button", t("复制", "Copy"), head, "code-copy");
+      copyBtn.type = "button";
+      copyBtn.addEventListener("click", () => {
+        navigator.clipboard?.writeText(codeText).then(() => {
+          copyBtn.textContent = t("已复制", "Copied");
+          setTimeout(() => { copyBtn.textContent = t("复制", "Copy"); }, 1400);
+        }).catch(() => {});
+      });
+      const pre = el("pre", undefined, box, "code-pre");
+      el("code", codeText, pre);
+      continue;
+    }
+
+    // Display math block ($$...$$ or \[...\], single-line or multi-line)
+    const singleMath = line.match(/^\s*(?:\$\$([\s\S]+?)\$\$|\\\[([\s\S]+?)\\\])\s*$/);
+    if (singleMath) {
+      const mBox = el("div", undefined, wrap, "math-display");
+      appendMathML(mBox, singleMath[1] ?? singleMath[2], true);
+      lastTextNodeContainer = mBox;
+      i++;
+      continue;
+    }
+    if (/^\s*(?:\$\$|\\\[)\s*$/.test(line)) {
+      const closer = /^\s*\$\$/.test(line) ? /^\s*\$\$\s*$/ : /^\s*\\\]\s*$/;
+      const mLines = [];
+      i++;
+      while (i < lines.length && !closer.test(lines[i])) { mLines.push(lines[i]); i++; }
+      if (i < lines.length) i++;
+      const mBox = el("div", undefined, wrap, "math-display");
+      appendMathML(mBox, mLines.join("\n"), true);
+      lastTextNodeContainer = mBox;
+      continue;
+    }
+
+    // Horizontal rule & standalone <badge> pill
+    if (/^\s*(?:---|[*]{3,}|___+)\s*$/.test(line)) {
+      el("hr", undefined, wrap, "rich-hr");
+      i++;
+      continue;
+    }
+    const badgeMatch = line.match(/^\s*<badge\b[^>]*>([^<]+)<\/badge>\s*$/i);
+    if (badgeMatch) {
+      el("span", badgeMatch[1].trim(), wrap, "rich-badge");
+      i++;
+      continue;
+    }
+
+    // Heading (#, ##, ###, ####)
+    const headingMatch = line.match(/^\s*(#{1,4})\s+(.+?)\s*$/);
+    if (headingMatch) {
+      const level = headingMatch[1].length;
+      const cls = level <= 1 ? "rich-h2" : level === 2 ? "rich-h3" : "rich-h4";
+      const hEl = el(level <= 2 ? "h3" : "h4", undefined, wrap, cls);
+      appendInline(hEl, headingMatch[2]);
+      lastTextNodeContainer = hEl;
+      i++;
+      continue;
+    }
+
+    const imgMatch = line.match(imageLine);
+    if (imgMatch) {
+      const alt = imgMatch[1].trim();
+      const reference = imgMatch[2] ?? imgMatch[3];
+      const src = images[reference] ?? reference.replace(/\s+/g, "");
+      if (!/^data:image\/(?:png|jpe?g|gif|webp|avif|svg\+xml);base64,[A-Za-z0-9+/=]+$/i.test(src)) {
+        el("p", t("当前离线页缺少这张图。", "This image is unavailable offline."), wrap, "ctx-missing");
+        i++;
+        continue;
+      }
+      const fig = el("figure", undefined, wrap, "rich-figure");
+      const btn = el("button", undefined, fig, "rich-img-btn");
+      btn.type = "button";
+      btn.setAttribute("aria-label", t("放大查看图片：", "Enlarge image: ") + (alt || t("原图", "image")));
+      const img = el("img", undefined, btn);
+      img.src = src;
+      img.alt = alt;
+      img.loading = "lazy";
+      btn.addEventListener("click", () => openImageLightbox(src, alt));
+      if (alt) el("figcaption", alt, fig);
+      lastTextNodeContainer = fig;
+      i++;
+      continue;
+    }
+
+    // Markdown table (| a | b | followed by | --- | --- |), math-aware so |z|<1 stays inside its cell
+    const isTableSep = s => /^\s*\|?\s*:?-{3,}:?\s*(?:\|\s*:?-{3,}:?\s*)+\|?\s*$/.test(s || "");
+    const splitTableRow = s => {
+      const trimmed = s.trim().replace(/^\|/, "").replace(/\|$/, "");
+      const cells = [];
+      let cur = "", inCode = false, inDollar = false, inParen = false;
+      for (let k = 0; k < trimmed.length; k++) {
+        const ch = trimmed[k];
+        if (!inDollar && !inParen && ch === "`") { inCode = !inCode; cur += ch; continue; }
+        if (!inCode && !inParen && ch === "$" && trimmed[k - 1] !== "\\") { inDollar = !inDollar; cur += ch; continue; }
+        if (!inCode && !inDollar && ch === "\\" && trimmed[k + 1] === "(") { inParen = true; cur += "\\("; k++; continue; }
+        if (inParen && ch === "\\" && trimmed[k + 1] === ")") { inParen = false; cur += "\\)"; k++; continue; }
+        if (!inCode && !inDollar && !inParen && ch === "|") { cells.push(cur.trim()); cur = ""; continue; }
+        cur += ch;
+      }
+      cells.push(cur.trim());
+      return cells;
+    };
+    if (line.includes("|") && i + 1 < lines.length && isTableSep(lines[i + 1])) {
+      const headers = splitTableRow(line);
+      i += 2;
+      const bodyRows = [];
+      while (i < lines.length && lines[i].trim() && lines[i].includes("|")) {
+        bodyRows.push(splitTableRow(lines[i]));
+        i++;
+      }
+      const twrap = el("div", undefined, wrap, "rich-table-wrap");
+      const tbl = el("table", undefined, twrap, "rich-table");
+      const thead = el("thead", undefined, tbl);
+      const htr = el("tr", undefined, thead);
+      for (const h of headers) {
+        const th = el("th", undefined, htr);
+        th.scope = "col";
+        appendInline(th, h);
+      }
+      const tbody = el("tbody", undefined, tbl);
+      for (const r of bodyRows) {
+        const tr = el("tr", undefined, tbody);
+        for (let ci = 0; ci < headers.length; ci++) {
+          const td = el("td", undefined, tr);
+          appendInline(td, r[ci] ?? "");
+        }
+      }
+      lastTextNodeContainer = twrap;
+      continue;
+    }
+
+    // Blockquote
+    if (/^\s*>\s?/.test(line)) {
+      const qLines = [];
+      while (i < lines.length && /^\s*>\s?/.test(lines[i])) {
+        qLines.push(lines[i].replace(/^\s*>\s?/, ""));
+        i++;
+      }
+      const bq = el("blockquote", undefined, wrap, "callout");
+      appendInline(bq, qLines.join("\n"));
+      lastTextNodeContainer = bq;
+      continue;
+    }
+
+    // Unordered list
+    if (/^\s*[-*•]\s+/.test(line)) {
+      const ul = el("ul", undefined, wrap);
+      while (i < lines.length && /^\s*[-*•]\s+/.test(lines[i])) {
+        const li = el("li", undefined, ul);
+        appendInline(li, lines[i].replace(/^\s*[-*•]\s+/, ""));
+        lastTextNodeContainer = li;
+        i++;
+      }
+      continue;
+    }
+
+    // Ordered list
+    if (/^\s*\d+[.)]\s+/.test(line)) {
+      const ol = el("ol", undefined, wrap);
+      while (i < lines.length && /^\s*\d+[.)]\s+/.test(lines[i])) {
+        const li = el("li", undefined, ol);
+        appendInline(li, lines[i].replace(/^\s*\d+[.)]\s+/, ""));
+        lastTextNodeContainer = li;
+        i++;
+      }
+      continue;
+    }
+
+    // Paragraph
+    const pLines = [];
+    while (
+      i < lines.length &&
+      lines[i].trim() &&
+      !/^```/.test(lines[i]) &&
+      !/^\s*(?:---|[*]{3,}|___+)\s*$/.test(lines[i]) &&
+      !/^\s*<badge\b[^>]*>[^<]+<\/badge>\s*$/i.test(lines[i]) &&
+      !/^\s*#{1,4}\s+/.test(lines[i]) &&
+      !imageLine.test(lines[i]) &&
+      !(lines[i].includes("|") && i + 1 < lines.length && isTableSep(lines[i + 1])) &&
+      !/^\s*(?:\$\$|\\\[)\s*$/.test(lines[i]) &&
+      !/^\s*(?:\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\])\s*$/.test(lines[i]) &&
+      !/^\s*>\s?/.test(lines[i]) &&
+      !/^\s*[-*•]\s+/.test(lines[i]) &&
+      !/^\s*\d+[.)]\s+/.test(lines[i])
+    ) {
+      pLines.push(lines[i]);
+      i++;
+    }
+    if (!pLines.length) {
+      pLines.push(lines[i]);
+      i++;
+    }
+    const p = el("p", undefined, wrap);
+    appendInline(p, pLines.join("\n"));
+    lastTextNodeContainer = p;
+  }
+
+  if (refs?.length) {
+    const target = lastTextNodeContainer ?? el("p", "", wrap);
+    appendCitations(target, refs);
+  }
+  return wrap;
+}
+
+function pulseCard(node) {
+  if (!node) return;
+  node.tabIndex = -1;
+  node.focus({ preventScroll: true });
+  node.scrollIntoView?.({ behavior: "smooth", block: "start" });
+  node.classList.remove("is-pulse");
+  void node.offsetWidth;
+  node.classList.add("is-pulse");
+  setTimeout(() => node.classList.remove("is-pulse"), 1400);
+}
+
+// Optional Archify-style Pan/Zoom Interactive SVG Graph
+function renderGraph(parent, graph, onJumpTopic) {
+  if (!graph || !Array.isArray(graph.nodes) || !graph.nodes.length) return null;
+  const nodes = graph.nodes;
+  const edges = Array.isArray(graph.edges) ? graph.edges : [];
+  const card = el("section", undefined, parent, "graph-card");
+  card.id = "section-graph";
+
+  const head = el("div", undefined, card, "graph-head");
+  const titleWrap = el("div", undefined, head, "graph-head-title");
+  el("strong", graph.title || t("关系脉络图", "Concept & Flow Map"), titleWrap);
+  const toolbar = el("div", undefined, head, "graph-toolbar");
+
+  const viewport = el("div", undefined, card, "graph-viewport");
+  const svgNS = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(svgNS, "svg");
+  svg.setAttribute("role", "img");
+  svg.setAttribute("aria-label", graph.title || t("交互关系图", "Interactive relationship map"));
+  viewport.append(svg);
+
+  // Defs for directional arrowhead
+  const defs = document.createElementNS(svgNS, "defs");
+  const marker = document.createElementNS(svgNS, "marker");
+  marker.setAttribute("id", "specleaf-arrow");
+  marker.setAttribute("viewBox", "0 0 10 10");
+  marker.setAttribute("refX", "9");
+  marker.setAttribute("refY", "5");
+  marker.setAttribute("markerWidth", "6");
+  marker.setAttribute("markerHeight", "6");
+  marker.setAttribute("orient", "auto-start-reverse");
+  const arrowPath = document.createElementNS(svgNS, "path");
+  arrowPath.setAttribute("d", "M 0 1.5 L 10 5 L 0 8.5 z");
+  arrowPath.setAttribute("fill", "context-stroke");
+  marker.append(arrowPath);
+  defs.append(marker);
+  svg.append(defs);
+
+  // Deterministic layered layout
+  const nodeMap = new Map(nodes.map(n => [n.id, n]));
+  const inEdges = new Map(nodes.map(n => [n.id, []]));
+  const outEdges = new Map(nodes.map(n => [n.id, []]));
+  for (const e of edges) {
+    if (nodeMap.has(e.from) && nodeMap.has(e.to)) {
+      outEdges.get(e.from).push(e);
+      inEdges.get(e.to).push(e);
+    }
+  }
+  const depth = new Map();
+  const hasExplicitLayer = nodes.every(n => Number.isFinite(n.layer));
+  if (hasExplicitLayer) {
+    const uniq = [...new Set(nodes.map(n => n.layer))].sort((a, b) => a - b);
+    const rank = new Map(uniq.map((v, idx) => [v, idx]));
+    for (const n of nodes) depth.set(n.id, rank.get(n.layer));
+  } else {
+    const queue = nodes.filter(n => inEdges.get(n.id).length === 0).map(n => n.id);
+    if (!queue.length) queue.push(nodes[0].id);
+    for (const id of queue) depth.set(id, 0);
+    const visited = new Set(queue);
+    while (queue.length) {
+      const cur = queue.shift();
+      const d = depth.get(cur) ?? 0;
+      for (const e of outEdges.get(cur)) {
+        if (!visited.has(e.to)) {
+          visited.add(e.to);
+          depth.set(e.to, d + 1);
+          queue.push(e.to);
+        }
+      }
+    }
+    for (const n of nodes) if (!depth.has(n.id)) depth.set(n.id, 0);
+  }
+
+  const layers = new Map();
+  for (const n of nodes) {
+    const d = depth.get(n.id) ?? 0;
+    if (!layers.has(d)) layers.set(d, []);
+    layers.get(d).push(n);
+  }
+  const sortedLayers = [...layers.keys()].sort((a, b) => a - b);
+  const NODE_W = 176;
+  const NODE_H = 54;
+  const COL_GAP = 74;
+  const ROW_GAP = 26;
+  const PAD = 36;
+  const maxRows = Math.max(...sortedLayers.map(k => layers.get(k).length));
+  const totalH = maxRows * NODE_H + Math.max(0, maxRows - 1) * ROW_GAP;
+  const totalW = sortedLayers.length * NODE_W + Math.max(0, sortedLayers.length - 1) * COL_GAP;
+  const pos = new Map();
+  sortedLayers.forEach((layerKey, colIdx) => {
+    const colNodes = layers.get(layerKey);
+    const colH = colNodes.length * NODE_H + Math.max(0, colNodes.length - 1) * ROW_GAP;
+    const startY = PAD + (totalH - colH) / 2;
+    const x = PAD + colIdx * (NODE_W + COL_GAP);
+    colNodes.forEach((n, rowIdx) => {
+      pos.set(n.id, { x, y: startY + rowIdx * (NODE_H + ROW_GAP) });
+    });
+  });
+
+  const bounds = { x: 0, y: 0, w: Math.max(420, totalW + PAD * 2), h: Math.max(220, totalH + PAD * 2) };
+  let vb = { ...bounds };
+  function applyViewBox() {
+    svg.setAttribute("viewBox", `${vb.x.toFixed(1)} ${vb.y.toFixed(1)} ${vb.w.toFixed(1)} ${vb.h.toFixed(1)}`);
+  }
+  applyViewBox();
+
+  const edgeGroup = document.createElementNS(svgNS, "g");
+  const nodeGroup = document.createElementNS(svgNS, "g");
+  svg.append(edgeGroup, nodeGroup);
+
+  const edgeEls = [];
+  for (const e of edges) {
+    const p1 = pos.get(e.from);
+    const p2 = pos.get(e.to);
+    if (!p1 || !p2) continue;
+    const sameOrBack = p2.x <= p1.x;
+    const x1 = sameOrBack ? p1.x + NODE_W / 2 : p1.x + NODE_W;
+    const y1 = sameOrBack ? p1.y : p1.y + NODE_H / 2;
+    const x2 = sameOrBack ? p2.x + NODE_W / 2 : p2.x;
+    const y2 = sameOrBack ? p2.y : p2.y + NODE_H / 2;
+    const dx = Math.max(32, Math.abs(x2 - x1) * 0.48);
+    const d = sameOrBack
+      ? `M ${x1} ${y1} C ${x1} ${y1 - 44}, ${x2} ${y2 - 44}, ${x2} ${y2}`
+      : `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`;
+    const pathEl = document.createElementNS(svgNS, "path");
+    pathEl.setAttribute("d", d);
+    pathEl.setAttribute("class", "g-edge");
+    pathEl.setAttribute("marker-end", "url(#specleaf-arrow)");
+    edgeGroup.append(pathEl);
+    let labelEl = null;
+    if (e.label) {
+      labelEl = document.createElementNS(svgNS, "text");
+      labelEl.setAttribute("class", "g-edge-label");
+      labelEl.setAttribute("text-anchor", "middle");
+      labelEl.setAttribute("x", String((x1 + x2) / 2));
+      labelEl.setAttribute("y", String((sameOrBack ? Math.min(y1, y2) - 34 : (y1 + y2) / 2 - 6)));
+      labelEl.textContent = e.label.length > 18 ? e.label.slice(0, 17) + "…" : e.label;
+      edgeGroup.append(labelEl);
+    }
+    edgeEls.push({ edge: e, pathEl, labelEl });
+  }
+
+  function wrapLabel(text, maxChars) {
+    const s = String(text ?? "").trim();
+    if (s.length <= maxChars) return [s];
+    return [s.slice(0, maxChars), s.length > maxChars * 2 ? s.slice(maxChars, maxChars * 2 - 1) + "…" : s.slice(maxChars)];
+  }
+
+  let selectedId = null;
+  const nodeEls = new Map();
+  const detail = el("div", undefined, card, "graph-detail");
+  const detailCopy = el("div", undefined, detail, "graph-detail-copy");
+  const detailActions = el("div", undefined, detail, "quiz-nav-group");
+
+  function renderDetail() {
+    detailCopy.replaceChildren();
+    detailActions.replaceChildren();
+    detail.hidden = !nodeMap.has(selectedId);
+    if (detail.hidden) return;
+    const n = nodeMap.get(selectedId);
+    const titleEl = el("strong", n.label, detailCopy);
+    if (n.cite?.length) appendCitations(titleEl, n.cite);
+    if (n.summary) el("p", n.summary, detailCopy);
+    if (n.topic && onJumpTopic) {
+      makeBtn(detailActions, t("定位对应内容 →", "Jump to section →"), () => onJumpTopic(n.topic), "btn btn-soft btn-sm");
+    }
+  }
+
+  function traceConnected(startId) {
+    const connectedNodes = new Set([startId]);
+    const connectedEdges = new Set();
+    const walk = (dirMap, nextKey) => {
+      const q = [startId];
+      const seen = new Set([startId]);
+      while (q.length) {
+        const cur = q.shift();
+        for (const e of dirMap.get(cur) ?? []) {
+          connectedEdges.add(e);
+          const next = e[nextKey];
+          connectedNodes.add(next);
+          if (!seen.has(next)) { seen.add(next); q.push(next); }
+        }
+      }
+    };
+    walk(inEdges, "from");
+    walk(outEdges, "to");
+    return { connectedNodes, connectedEdges };
+  }
+
+  function selectNode(id) {
+    selectedId = selectedId === id ? null : id;
+    if (!selectedId) {
+      for (const g of nodeEls.values()) g.setAttribute("class", "g-node");
+      for (const { pathEl, labelEl } of edgeEls) {
+        pathEl.setAttribute("class", "g-edge");
+        if (labelEl) labelEl.setAttribute("class", "g-edge-label");
+      }
+    } else {
+      const { connectedNodes, connectedEdges } = traceConnected(selectedId);
+      for (const [nid, g] of nodeEls.entries()) {
+        const cls = nid === selectedId ? "g-node is-selected" : connectedNodes.has(nid) ? "g-node is-hi" : "g-node is-dim";
+        g.setAttribute("class", cls);
+      }
+      for (const { edge, pathEl, labelEl } of edgeEls) {
+        const hit = connectedEdges.has(edge);
+        pathEl.setAttribute("class", hit ? "g-edge is-hi" : "g-edge is-dim");
+        if (labelEl) labelEl.setAttribute("class", hit ? "g-edge-label" : "g-edge-label is-dim");
+      }
+    }
+    renderDetail();
+  }
+
+  for (const n of nodes) {
+    const p = pos.get(n.id);
+    const g = document.createElementNS(svgNS, "g");
+    g.setAttribute("class", "g-node");
+    g.setAttribute("tabindex", "0");
+    g.setAttribute("role", "button");
+    g.setAttribute("aria-label", n.label);
+    const rect = document.createElementNS(svgNS, "rect");
+    rect.setAttribute("x", String(p.x));
+    rect.setAttribute("y", String(p.y));
+    rect.setAttribute("width", String(NODE_W));
+    rect.setAttribute("height", String(NODE_H));
+    g.append(rect);
+    const lines = wrapLabel(n.label, 12);
+    lines.forEach((line, idx) => {
+      const text = document.createElementNS(svgNS, "text");
+      text.setAttribute("x", String(p.x + NODE_W / 2));
+      text.setAttribute("y", String(p.y + (lines.length === 1 ? NODE_H / 2 + 4 : 23 + idx * 16)));
+      text.setAttribute("text-anchor", "middle");
+      text.textContent = line;
+      g.append(text);
+    });
+    g.addEventListener("click", event => { event.stopPropagation(); selectNode(n.id); });
+    g.addEventListener("keydown", event => {
+      if (event.key === "Enter" || event.key === " ") { event.preventDefault(); selectNode(n.id); }
+    });
+    nodeGroup.append(g);
+    nodeEls.set(n.id, g);
+  }
+  renderDetail();
+
+  // Pan & Zoom controls
+  function zoomBy(factor, clientX, clientY) {
+    const minW = bounds.w * 0.35;
+    const maxW = bounds.w * 2.4;
+    const nextW = Math.min(maxW, Math.max(minW, vb.w * factor));
+    const ratio = nextW / vb.w;
+    const nextH = vb.h * ratio;
+    let cx = vb.x + vb.w / 2;
+    let cy = vb.y + vb.h / 2;
+    if (clientX !== undefined && clientY !== undefined && svg.getScreenCTM) {
+      const ctm = svg.getScreenCTM();
+      if (ctm) {
+        const pt = svg.createSVGPoint();
+        pt.x = clientX;
+        pt.y = clientY;
+        const mapped = pt.matrixTransform(ctm.inverse());
+        cx = mapped.x;
+        cy = mapped.y;
+      }
+    }
+    vb = {
+      x: cx - (cx - vb.x) * ratio,
+      y: cy - (cy - vb.y) * ratio,
+      w: nextW,
+      h: nextH,
+    };
+    applyViewBox();
+  }
+  makeBtn(toolbar, "−", () => zoomBy(1.2), "btn btn-sm");
+  makeBtn(toolbar, "+", () => zoomBy(0.82), "btn btn-sm");
+  makeBtn(toolbar, t("适应画布", "Fit"), () => { vb = { ...bounds }; applyViewBox(); }, "btn btn-sm");
+  makeBtn(toolbar, t("清除选中", "Clear"), () => { if (selectedId) selectNode(selectedId); }, "btn btn-sm");
+
+  let pan = null;
+  viewport.addEventListener("pointerdown", event => {
+    if (event.target.closest?.(".g-node")) return;
+    viewport.setPointerCapture?.(event.pointerId);
+    viewport.classList.add("is-panning");
+    pan = { id: event.pointerId, x: event.clientX, y: event.clientY, vx: vb.x, vy: vb.y };
+  });
+  viewport.addEventListener("pointermove", event => {
+    if (!pan || event.pointerId !== pan.id) return;
+    const rect = viewport.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const scaleX = vb.w / rect.width;
+    const scaleY = vb.h / rect.height;
+    vb.x = pan.vx - (event.clientX - pan.x) * scaleX;
+    vb.y = pan.vy - (event.clientY - pan.y) * scaleY;
+    applyViewBox();
+  });
+  const endPan = event => {
+    if (pan && event.pointerId === pan.id) {
+      pan = null;
+      viewport.classList.remove("is-panning");
+    }
+  };
+  viewport.addEventListener("pointerup", endPan);
+  viewport.addEventListener("pointercancel", endPan);
+  viewport.addEventListener("wheel", event => {
+    event.preventDefault();
+    zoomBy(event.deltaY > 0 ? 1.12 : 0.88, event.clientX, event.clientY);
+  }, { passive: false });
+
+  return card;
+}
+
+const tocToggleBtn = document.querySelector("#toc-toggle");
+function buildToc({ items, doneKey, filterLabels, onSelect, onFilterChange }) {
+  if (items.length < 2) {
+    tocAside.hidden = true;
+    tocToggleBtn.hidden = true;
+    layoutGrid.classList.remove("has-toc");
+    return { refresh: () => {}, setActive: () => {}, setVisible: () => {}, setItems: () => {} };
+  }
+  const narrow = window.matchMedia?.("(max-width: 960px)");
+  let userCollapsed;
+  let modeAllowed = true;
+  function applyTocVisibility() {
+    const show = modeAllowed && !(userCollapsed ?? narrow?.matches ?? false);
+    tocAside.hidden = !show;
+    layoutGrid.classList.toggle("has-toc", show);
+    tocToggleBtn.hidden = !modeAllowed;
+    tocToggleBtn.textContent = show ? t("收起目录", "Hide outline") : t("目录", "Outline");
+    tocToggleBtn.setAttribute("aria-expanded", String(show));
+    syncTopbarVisibility();
+  }
+  tocToggleBtn.setAttribute("aria-controls", tocAside.id);
+  tocToggleBtn.onclick = () => {
+    userCollapsed = !tocAside.hidden;
+    applyTocVisibility();
+  };
+  narrow?.addEventListener?.("change", applyTocVisibility);
+  tocAside.addEventListener("keydown", event => {
+    if (event.key !== "Escape") return;
+    userCollapsed = true;
+    applyTocVisibility();
+    tocToggleBtn.focus();
+  });
+  tocAside.replaceChildren();
+
+  const card = el("div", undefined, tocAside, "surface-card toc-card");
+  const progHead = el("div", undefined, card, "toc-progress-head");
+  el("span", t("目录", "Outline"), progHead, "toc-title");
+  const progText = el("strong", "", progHead);
+  let onlyPending = false;
+  const btnPending = el("button", filterLabels.pending, card, "toc-filter-btn");
+  btnPending.type = "button";
+  btnPending.addEventListener("click", () => onFilterChange(!onlyPending));
+  const nav = el("nav", undefined, card, "toc-nav");
+  nav.setAttribute("aria-label", t("章节目录", "Outline"));
+  const list = el("ul", undefined, nav, "toc-list");
+  const linkMap = new Map();
+  const groupLists = new Map();
+  function addLink(id, title, parent) {
+    const li = el("li", undefined, parent);
+    const btn = el("button", undefined, li, "outline-item toc-link");
+    btn.type = "button";
+    el("span", undefined, btn, "toc-dot");
+    el("span", title, btn);
+    btn.addEventListener("click", () => {
+      if (narrow?.matches) {
+        userCollapsed = true;
+        applyTocVisibility();
+        tocToggleBtn.focus({ preventScroll: true });
+      }
+      onSelect(id);
+    });
+    linkMap.set(id, btn);
+  }
+  if (data.graph?.nodes?.length) addLink("__graph__", data.graph.title || t("关系图", "Concept map"), list);
+  for (const item of items) {
+    const group = item.group;
+    if (group && !groupLists.has(group)) {
+      const details = el("details", undefined, el("li", undefined, list), "toc-group");
+      details.open = groupLists.size === 0;
+      el("summary", group, details, "outline-item");
+      groupLists.set(group, el("ul", undefined, details, "toc-list"));
+    }
+    addLink(item.id, item.title, groupLists.get(group) ?? list);
+  }
+
+  function refresh() {
+    let doneCount = 0;
+    for (const item of items) {
+      const done = doneKey(item);
+      if (done) doneCount++;
+      linkMap.get(item.id)?.classList.toggle("is-done", done);
+    }
+    progText.textContent = `${doneCount} / ${items.length}`;
+    const progressLabel = filterLabels.progressTitle + " " + progText.textContent;
+    progText.setAttribute("aria-label", progressLabel);
+    progText.title = progressLabel;
+    btnPending.hidden = !doneCount && !onlyPending;
+    btnPending.setAttribute("aria-pressed", String(onlyPending));
+  }
+  function setActive(id) {
+    for (const [key, btn] of linkMap) {
+      const active = key === id;
+      btn.classList.toggle("is-active", active);
+      if (active) {
+        btn.setAttribute("aria-current", "location");
+        const group = btn.closest(".toc-group");
+        if (group) group.open = true;
+      } else {
+        btn.removeAttribute("aria-current");
+      }
+    }
+  }
+  function setItems(visible, pending, showGraph) {
+    const ids = new Set(visible.map(item => item.id));
+    onlyPending = pending;
+    for (const [id, btn] of linkMap) {
+      btn.parentElement.hidden = id === "__graph__" ? !showGraph : !ids.has(id);
+    }
+    for (const groupItems of groupLists.values()) {
+      groupItems.closest("li").hidden = [...groupItems.children].every(row => row.hidden);
+    }
+    const visibleGroups = [...groupLists.values()].map(group => group.parentElement)
+      .filter(group => !group.parentElement.hidden);
+    if (visibleGroups.length === 1) visibleGroups[0].open = true;
+    refresh();
+  }
+  function setVisible(allowed) {
+    modeAllowed = Boolean(allowed);
+    applyTocVisibility();
+  }
+  refresh();
+  applyTocVisibility();
+  return { refresh, setActive, setVisible, setItems };
+}
+
+// Search helper
+const searchWrap = document.querySelector("#search-wrap");
+const searchInput = document.querySelector("#search-input");
+searchInput.placeholder = t("搜索内容…", "Search…");
+searchInput.setAttribute("aria-label", t("搜索本页内容", "Search this page"));
+
+// 1. STUDY MODE (Optional Learning Path + Notes + Flashcards + Quiz + Mistake Review)
+const LEARN_STATUS_ORDER = ["planned", "taught", "practiced", "verified", "retained"];
+function learnStatusText(status, fallback) {
+  if (fallback) return fallback;
+  const map = {
+    planned: t("待开始", "Planned"),
+    next: t("下一关", "Up next"),
+    taught: t("已讲解", "Taught"),
+    practiced: t("已练习", "Practiced"),
+    verified: t("独立验收", "Verified"),
+    retained: t("复习通过", "Retained"),
+  };
+  return map[status] || status || "";
+}
+function appendLearnStatus(parent, status, text) {
+  if (!status && !text) return null;
+  const badge = el("span", learnStatusText(status, text), parent, "learn-status");
+  if (status) badge.dataset.status = status;
+  return badge;
+}
+
+function renderStudy() {
+  const items = data.items ?? [];
+  const questions = data.questions ?? [];
+  const pathStages = Array.isArray(data.path?.stages) ? data.path.stages : [];
+  const hasPath = pathStages.length > 0;
+  const openStageDetails = new Map();
+  let previousCurrentStage;
+  const topicMap = new Map(items.map(it => [it.id, it]));
+  const groupOfTopic = id => topicMap.get(id)?.group || "";
+  const groups = collectGroups(items);
+  const flashcards = Array.isArray(data.flashcards) && data.flashcards.length
+    ? data.flashcards
+    : questions.map(q => ({
+        id: "fc-" + q.id,
+        topic: q.topic,
+        front: q.formula ? `${q.prompt}\n\n${q.formula}` : q.prompt,
+        back: q.options ? `${t("正确答案：", "Answer: ")}**${q.options[q.correct]}**\n\n${q.explanation}` : q.explanation,
+        cite: q.cite,
+      }));
+
+  function makeSvgIcon(name, cls = "ui-svg-sm") {
+    const NS = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("fill", "none");
+    svg.setAttribute("stroke", "currentColor");
+    svg.setAttribute("stroke-width", "1.8");
+    svg.setAttribute("stroke-linecap", "round");
+    svg.setAttribute("stroke-linejoin", "round");
+    svg.setAttribute("aria-hidden", "true");
+    if (cls) svg.setAttribute("class", cls);
+    const paths = {
+      quiz: [["path", "M12 20h9"], ["path", "M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"]],
+      mistakes: [["circle", "12,12,9"], ["path", "M12 8v4"], ["path", "M12 16h.01"]],
+      notes: [["path", "M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"]],
+      flashcards: [["rect", "3,5,18,14,2"], ["path", "M7 9h10"], ["path", "M7 13h6"]],
+      path: [["circle", "6,6,3"], ["circle", "18,18,3"], ["path", "M6 9v6a3 3 0 0 0 3 3h6"]],
+      check: [["path", "M20 6 9 17l-5-5"]],
+      x: [["path", "M18 6 6 18"], ["path", "m6 6 12 12"]],
+    }[name] ?? [];
+    for (const [tag, spec] of paths) {
+      const node = document.createElementNS(NS, tag);
+      if (tag === "path") node.setAttribute("d", spec);
+      else if (tag === "circle") {
+        const [cx, cy, r] = spec.split(",");
+        node.setAttribute("cx", cx); node.setAttribute("cy", cy); node.setAttribute("r", r);
+      } else if (tag === "rect") {
+        const [x, y, w, h, rx] = spec.split(",");
+        node.setAttribute("x", x); node.setAttribute("y", y); node.setAttribute("width", w); node.setAttribute("height", h); node.setAttribute("rx", rx);
+      }
+      svg.append(node);
+    }
+    return svg;
+  }
+
+  let viewMode = questions.length >= 6 ? "quiz" : (hasPath ? "path" : "notes"); // path | notes | flashcards | quiz | mistakes
+  let filterPending = false;
+  let activeGroup = "";
+  let searchQuery = "";
+  let quizQueue = [];
+  let quizBasePool = [];
+  let quizIdx = 0;
+  let quizTitle = "";
+  let quizGroup = "";
+  let quizFilterMode = "all"; // all | unseen | mcq | free
+  let quizSprint = false;
+  let autoAdvance = progress.get("pref:autoNext") === "yes";
+  let autoAdvanceTimer = null;
+  let quizCustomTopic = false;
+  let quizFinished = false;
+  let quizSessionResults = new Map();
+  let flashFilterPending = false;
+  let flashGroup = "";
+  let flashIdx = 0;
+  let flashFlipped = false;
+  let returnToPractice = null;
+
+  function clearAutoAdvance() {
+    if (autoAdvanceTimer) {
+      clearTimeout(autoAdvanceTimer);
+      autoAdvanceTimer = null;
+    }
+  }
+
+  function cleanQuestionTitle(prompt) {
+    const raw = String(prompt ?? "").replace(/\r\n?/g, "\n").trim();
+    const firstLine = raw.split("\n").map(l => l.trim()).find(Boolean) || "";
+    const cleaned = firstLine
+      .replace(/^#{1,6}\s*/, "")
+      .replace(/^\d+[.、)]\s*/, "")
+      .replace(/\*\*([^*]+)\*\*/g, "$1")
+      .replace(/`([^`]+)`/g, "$1")
+      .replace(/\\operatorname\{([^}]+)\}/g, "$1")
+      .replace(/\\(?:mathcal|mathbb|mathrm|text|mathbf)\{([^}]+)\}/g, "$1")
+      .replace(/\\frac\{([^}]+)\}\{([^}]+)\}/g, "$1/$2")
+      .replace(/\\sqrt\{([^}]+)\}/g, "√($1)")
+      .replace(/\\omega\b/g, "ω").replace(/\\pi\b/g, "π").replace(/\\infty\b/g, "∞")
+      .replace(/\\int\b/g, "∫").replace(/\\oint\b/g, "∮").replace(/\\sum\b/g, "∑")
+      .replace(/\\delta\b/g, "δ").replace(/\\tau\b/g, "τ").replace(/\\theta\b/g, "θ")
+      .replace(/\\alpha\b/g, "α").replace(/\\beta\b/g, "β").replace(/\\le\b/g, "≤")
+      .replace(/\\ge\b/g, "≥").replace(/\\ne\b/g, "≠").replace(/\\to\b/g, "→")
+      .replace(/\\[,;:! ]/g, " ")
+      .replace(/\$+/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+    return cleaned.slice(0, 44) + (cleaned.length > 44 ? "…" : "");
+  }
+
+  function splitNumberedSteps(explanation) {
+    const src = String(explanation ?? "").replace(/\r\n?/g, "\n").trim();
+    if (!src) return [];
+    const lines = src.split("\n");
+    const steps = [];
+    let cur = null;
+    for (const line of lines) {
+      if (/^\s*\d+[.)]\s+/.test(line)) {
+        if (cur !== null) steps.push(cur.join("\n"));
+        cur = [line];
+      } else if (cur !== null) {
+        cur.push(line);
+      } else {
+        // Leading non-list prose: don't split to avoid breaking narrative explanations.
+        return [];
+      }
+    }
+    if (cur !== null) steps.push(cur.join("\n"));
+    return steps.length >= 2 ? steps : [];
+  }
+
+  function applyQuizFilter(baseList, mode) {
+    if (mode === "unseen") return baseList.filter(q => !progress.get("grade:" + q.id));
+    if (mode === "mcq") return baseList.filter(q => Array.isArray(q.options) && q.options.length > 0);
+    if (mode === "free") return baseList.filter(q => !Array.isArray(q.options) || q.options.length === 0);
+    return baseList;
+  }
+
+  function sampleQuestions(list, count) {
+    const copy = list.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy.slice(0, count);
+  }
+
+  const isTopicDone = item => progress.get("topic:" + item.id) === "yes";
+  const mistakesOf = () => questions.filter(q => progress.get("grade:" + q.id) === "retry");
+
+  // Persistent Two-Column Study Sidebar (shared across Quiz / Mistakes / Notes / Flashcards / Path)
+  const hasStudySidebar = questions.length > 0 || flashcards.length > 0 || items.length >= 2 || hasPath;
+  const narrowMedia = window.matchMedia?.("(max-width: 960px)");
+  let sidebarCollapsed;
+  function applyStudySidebar() {
+    if (!hasStudySidebar) {
+      tocAside.hidden = true;
+      tocToggleBtn.hidden = true;
+      layoutGrid.classList.remove("has-toc");
+      syncTopbarVisibility();
+      return;
+    }
+    const show = !(sidebarCollapsed ?? narrowMedia?.matches ?? false);
+    tocAside.hidden = !show;
+    layoutGrid.classList.toggle("has-toc", show);
+    tocToggleBtn.hidden = false;
+    tocToggleBtn.textContent = show ? t("收起侧栏", "Hide sidebar") : t("侧栏", "Sidebar");
+    tocToggleBtn.setAttribute("aria-expanded", String(show));
+    syncTopbarVisibility();
+  }
+  if (hasStudySidebar) {
+    tocToggleBtn.setAttribute("aria-controls", tocAside.id);
+    tocToggleBtn.onclick = () => {
+      sidebarCollapsed = !tocAside.hidden;
+      applyStudySidebar();
+    };
+    narrowMedia?.addEventListener?.("change", applyStudySidebar);
+  }
+  tocAside.replaceChildren();
+  const sidebarCard = hasStudySidebar ? el("div", undefined, tocAside, "surface-card study-sidebar") : null;
+
+  // Compact Study Mode Navigation inside Left Sidebar
+  const navHost = el("nav", undefined, sidebarCard || tocAside, "study-nav");
+  navHost.setAttribute("aria-label", t("复习视图", "Study views"));
+
+  function makeNavBtn(iconName, label, extraClass = "") {
+    const btn = el("button", undefined, navHost, "study-nav-btn" + (extraClass ? " " + extraClass : ""));
+    btn.type = "button";
+    btn.append(makeSvgIcon(iconName));
+    el("span", label, btn);
+    return btn;
+  }
+
+  const tabQuiz = questions.length ? makeNavBtn("quiz", t("刷题", "Practice Quiz")) : null;
+  const tabMistakes = questions.length ? makeNavBtn("mistakes", t("错题", "Mistakes")) : null;
+  let mistakeBadge = null;
+  if (tabMistakes) {
+    mistakeBadge = el("span", "0", tabMistakes, "tab-badge");
+  }
+  const tabNotes = makeNavBtn("notes", t("精讲", "Study Notes"));
+  const tabFlash = flashcards.length ? makeNavBtn("flashcards", t("闪卡", "Flashcards")) : null;
+  const tabPath = hasPath ? makeNavBtn("path", t("学习路线", "Learning Path"), "is-wide") : null;
+  navHost.hidden = navHost.childElementCount <= 1;
+
+  // Contextual body inside the left sidebar
+  const sideBody = sidebarCard ? el("div", undefined, sidebarCard, "side-section") : null;
+  // Persistent Notes Outline inside sideBody (shown when viewMode === "notes")
+  const notesOutlineWrap = sideBody ? el("div", undefined, sideBody, "side-matrix-wrap") : null;
+  const notesLinkMap = new Map();
+  const notesGroupLists = new Map();
+  let notesProgText = null;
+  if (notesOutlineWrap && items.length >= 2) {
+    const head = el("div", undefined, notesOutlineWrap, "side-section-head");
+    el("span", t("章节目录", "Outline"), head);
+    notesProgText = el("span", "", head);
+    const nav = el("nav", undefined, notesOutlineWrap, "toc-nav");
+    nav.setAttribute("aria-label", t("章节目录", "Outline"));
+    const list = el("ul", undefined, nav, "toc-list");
+    const addNoteLink = (id, title, parent) => {
+      const li = el("li", undefined, parent);
+      const btn = el("button", undefined, li, "outline-item toc-link");
+      btn.type = "button";
+      el("span", undefined, btn, "toc-dot");
+      el("span", title, btn);
+      btn.addEventListener("click", () => {
+        if (narrowMedia?.matches) { sidebarCollapsed = true; applyStudySidebar(); }
+        viewMode = "notes";
+        if (id !== "__graph__" && activeGroup && groupOfTopic(id) !== activeGroup) activeGroup = "";
+        renderActiveView();
+        toc.setActive(id);
+        if (id === "__graph__") pulseCard(document.getElementById("section-graph"));
+        else pulseCard(document.getElementById("topic-" + id));
+      });
+      notesLinkMap.set(id, btn);
+    };
+    if (data.graph?.nodes?.length) addNoteLink("__graph__", data.graph.title || t("关系图", "Concept map"), list);
+    for (const item of items) {
+      const group = item.group;
+      if (group && !notesGroupLists.has(group)) {
+        const details = el("details", undefined, el("li", undefined, list), "toc-group");
+        details.open = notesGroupLists.size === 0;
+        el("summary", group, details, "outline-item");
+        notesGroupLists.set(group, el("ul", undefined, details, "toc-list"));
+      }
+      addNoteLink(item.id, item.title, notesGroupLists.get(group) ?? list);
+    }
+  }
+  const sideDynamicWrap = sideBody ? el("div", undefined, sideBody, "side-matrix-wrap") : null;
+
+  const toc = {
+    refresh() {
+      let doneCount = 0;
+      for (const item of items) {
+        const done = isTopicDone(item);
+        if (done) doneCount++;
+        notesLinkMap.get(item.id)?.classList.toggle("is-done", done);
+      }
+      if (notesProgText) notesProgText.textContent = `${doneCount} / ${items.length}`;
+    },
+    setActive(id) {
+      for (const [key, btn] of notesLinkMap) {
+        const active = key === id;
+        btn.classList.toggle("is-active", active);
+        if (active) {
+          btn.setAttribute("aria-current", "location");
+          const group = btn.closest(".toc-group");
+          if (group) group.open = true;
+        } else {
+          btn.removeAttribute("aria-current");
+        }
+      }
+    },
+    setItems(visible, _pending, showGraph) {
+      const ids = new Set(visible.map(item => item.id));
+      for (const [id, btn] of notesLinkMap) {
+        btn.parentElement.hidden = id === "__graph__" ? !showGraph : !ids.has(id);
+      }
+      for (const groupItems of notesGroupLists.values()) {
+        groupItems.closest("li").hidden = [...groupItems.children].every(row => row.hidden);
+      }
+      const visibleGroups = [...notesGroupLists.values()].map(group => group.parentElement)
+        .filter(group => !group.parentElement.hidden);
+      if (visibleGroups.length === 1) visibleGroups[0].open = true;
+      this.refresh();
+    },
+    setVisible() {},
+  };
+
+  function renderStudySidebarBody() {
+    if (!sideBody || !notesOutlineWrap || !sideDynamicWrap) return;
+    const showNotesOutline = viewMode === "notes" && items.length >= 2;
+    notesOutlineWrap.hidden = !showNotesOutline;
+    sideDynamicWrap.hidden = showNotesOutline;
+    if (showNotesOutline) {
+      sideBody.hidden = false;
+      toc.refresh();
+      return;
+    }
+    sideDynamicWrap.replaceChildren();
+    if (viewMode === "quiz" || viewMode === "mistakes") {
+      sideBody.hidden = false;
+      // Vertical chapter list in quiz mode
+      if (viewMode === "quiz" && groups.length > 1) {
+        const chHead = el("div", undefined, sideDynamicWrap, "side-section-head");
+        el("span", t("章节", "Chapters"), chHead);
+        const chList = el("ul", undefined, sideDynamicWrap, "side-chapter-list");
+        const addCh = (label, value, count) => {
+          const li = el("li", undefined, chList);
+          const btn = el("button", undefined, li, "side-chapter-btn");
+          btn.type = "button";
+          btn.setAttribute("aria-pressed", String(!quizCustomTopic && quizGroup === value));
+          el("span", label, btn, "side-chapter-label").title = label;
+          el("span", String(count), btn, "side-chapter-count");
+          btn.addEventListener("click", () => {
+            if (narrowMedia?.matches) { sidebarCollapsed = true; applyStudySidebar(); }
+            const nextList = value ? questions.filter(q => groupOfTopic(q.topic) === value) : questions;
+            startQuiz(nextList, "quiz", value || t("全部题目", "All Questions"), value ? undefined : progress.get("current"), { group: value, customTopic: false });
+          });
+        };
+        addCh(t("全部", "All"), "", questions.length);
+        for (const g of groups) {
+          const c = questions.filter(q => groupOfTopic(q.topic) === g).length;
+          if (c > 0) addCh(g, g, c);
+        }
+      }
+      // Persistent mastery bar + question number grid
+      if (quizQueue.length) {
+        let doneCount = 0;
+        let retryCount = 0;
+        for (const itemQ of quizQueue) {
+          const g = progress.get("grade:" + itemQ.id);
+          if (g === "done") doneCount++;
+          else if (g === "retry") retryCount++;
+        }
+        const mHead = el("div", undefined, sideDynamicWrap, "side-section-head");
+        el("span", t("题号", "Questions"), mHead);
+        const statsSpan = el("span", t(`掌握 ${doneCount}/${quizQueue.length}`, `${doneCount}/${quizQueue.length}`), mHead, "quiz-stats-inline");
+        statsSpan.setAttribute("data-side-stats", "1");
+
+        const track = el("div", undefined, sideDynamicWrap, "quiz-mastery-track");
+        const okBar = el("div", undefined, track, "quiz-bar-ok");
+        okBar.style.width = `${(doneCount / quizQueue.length) * 100}%`;
+        const retryBar = el("div", undefined, track, "quiz-bar-retry");
+        retryBar.style.width = `${(retryCount / quizQueue.length) * 100}%`;
+
+        const curQ = quizQueue[Math.min(quizIdx, quizQueue.length - 1)];
+        const preview = el("div", curQ ? `#${quizIdx + 1} · ${cleanQuestionTitle(curQ.prompt)}` : "", sideDynamicWrap, "side-matrix-preview");
+        const grid = el("div", undefined, sideDynamicWrap, "side-matrix-grid");
+        quizQueue.forEach((itemQ, idx) => {
+          const grade = progress.get("grade:" + itemQ.id);
+          const cls = "side-matrix-cell"
+            + (grade === "done" ? " is-done" : grade === "retry" ? " is-retry" : "")
+            + (!quizFinished && idx === quizIdx ? " is-current" : "");
+          const cellTitle = `#${idx + 1} · ${cleanQuestionTitle(itemQ.prompt)}`;
+          const cell = makeBtn(grid, String(idx + 1), () => {
+            if (narrowMedia?.matches) { sidebarCollapsed = true; applyStudySidebar(); }
+            quizIdx = idx;
+            quizFinished = false;
+            renderQuiz();
+          }, cls);
+          cell.title = cellTitle;
+          cell.setAttribute("aria-label", cellTitle);
+          if (!quizFinished && idx === quizIdx) cell.setAttribute("aria-current", "step");
+          cell.addEventListener("mouseenter", () => { preview.textContent = cellTitle; });
+          cell.addEventListener("focus", () => { preview.textContent = cellTitle; });
+        });
+      }
+      return;
+    }
+    if (viewMode === "flashcards") {
+      sideBody.hidden = false;
+      if (groups.length > 1) {
+        const chHead = el("div", undefined, sideDynamicWrap, "side-section-head");
+        el("span", t("章节", "Chapters"), chHead);
+        const chList = el("ul", undefined, sideDynamicWrap, "side-chapter-list");
+        const addCh = (label, value, count) => {
+          const li = el("li", undefined, chList);
+          const btn = el("button", undefined, li, "side-chapter-btn");
+          btn.type = "button";
+          btn.setAttribute("aria-pressed", String(flashGroup === value));
+          el("span", label, btn, "side-chapter-label").title = label;
+          el("span", String(count), btn, "side-chapter-count");
+          btn.addEventListener("click", () => {
+            if (narrowMedia?.matches) { sidebarCollapsed = true; applyStudySidebar(); }
+            flashGroup = value; flashIdx = 0; flashFlipped = false; renderFlashcards();
+          });
+        };
+        addCh(t("全部", "All"), "", flashcards.length);
+        for (const g of groups) {
+          const c = flashcards.filter(fc => groupOfTopic(fc.topic) === g).length;
+          if (c > 0) addCh(g, g, c);
+        }
+      }
+      const knownCount = flashcards.filter(fc => progress.get("fc:" + fc.id) === "done").length;
+      const fHead = el("div", undefined, sideDynamicWrap, "side-section-head");
+      el("span", t("记忆进度", "Known"), fHead);
+      el("span", `${knownCount} / ${flashcards.length}`, fHead);
+      const track = el("div", undefined, sideDynamicWrap, "quiz-mastery-track");
+      const okBar = el("div", undefined, track, "quiz-bar-ok");
+      okBar.style.width = `${flashcards.length ? (knownCount / flashcards.length) * 100 : 0}%`;
+      return;
+    }
+    if (viewMode === "path" && pathStages.length) {
+      sideBody.hidden = false;
+      const pHead = el("div", undefined, sideDynamicWrap, "side-section-head");
+      el("span", t("阶段", "Stages"), pHead);
+      const pList = el("ul", undefined, sideDynamicWrap, "side-chapter-list");
+      pathStages.forEach((st, idx) => {
+        const li = el("li", undefined, pList);
+        const btn = el("button", undefined, li, "side-chapter-btn");
+        btn.type = "button";
+        el("span", `${String(idx + 1).padStart(2, "0")} ${st.title}`, btn, "side-chapter-label").title = st.title;
+        btn.addEventListener("click", () => {
+          if (narrowMedia?.matches) { sidebarCollapsed = true; applyStudySidebar(); }
+          const node = document.getElementById("stage-" + st.id);
+          if (node) {
+            const det = node.querySelector("details");
+            if (det) det.open = true;
+            node.scrollIntoView?.({ behavior: "smooth", block: "start" });
+          }
+        });
+      });
+      return;
+    }
+    sideBody.hidden = true;
+  }
+
+  const viewHost = el("div", undefined, root, "card-stack");
+
+  function syncTabs() {
+    if (tabPath) tabPath.setAttribute("aria-pressed", String(viewMode === "path"));
+    if (tabNotes) tabNotes.setAttribute("aria-pressed", String(viewMode === "notes"));
+    if (tabFlash) tabFlash.setAttribute("aria-pressed", String(viewMode === "flashcards"));
+    if (tabQuiz) tabQuiz.setAttribute("aria-pressed", String(viewMode === "quiz"));
+    if (tabMistakes) {
+      tabMistakes.setAttribute("aria-pressed", String(viewMode === "mistakes"));
+      const count = mistakesOf().length;
+      mistakeBadge.textContent = String(count);
+      mistakeBadge.classList.toggle("is-err", count > 0);
+      mistakeBadge.hidden = count === 0;
+    }
+  }
+
+  function jumpToTopic(topicId) {
+    if (viewMode === "quiz" || viewMode === "mistakes" || viewMode === "flashcards") {
+      returnToPractice = { mode: viewMode, quizIdx, flashIdx };
+    }
+    viewMode = "notes";
+    filterPending = false;
+    activeGroup = "";
+    searchQuery = "";
+    searchInput.value = "";
+    renderActiveView();
+    toc.setActive(topicId);
+    pulseCard(document.getElementById("topic-" + topicId));
+  }
+
+  function startQuiz(list, mode, title, resumeId, opts = {}) {
+    clearAutoAdvance();
+    quizBasePool = list;
+    quizFilterMode = opts.filterMode ?? "all";
+    quizSprint = Boolean(opts.sprint);
+    const filtered = mode === "quiz" ? applyQuizFilter(list, quizFilterMode) : list;
+    quizQueue = quizSprint ? sampleQuestions(filtered, Math.min(10, filtered.length)) : filtered;
+    quizTitle = title;
+    quizGroup = opts.group ?? "";
+    quizCustomTopic = Boolean(opts.customTopic);
+    quizFinished = false;
+    quizSessionResults = new Map();
+    const found = resumeId ? quizQueue.findIndex(q => q.id === resumeId) : -1;
+    quizIdx = found >= 0 ? found : 0;
+    viewMode = mode;
+    renderActiveView();
+  }
+
+  const resetScrollTop = () => {
+    if (document.documentElement) document.documentElement.scrollTop = 0;
+    if (document.body) document.body.scrollTop = 0;
+  };
+  tabPath?.addEventListener("click", () => { returnToPractice = null; viewMode = "path"; renderActiveView(); resetScrollTop(); });
+  tabNotes?.addEventListener("click", () => { returnToPractice = null; viewMode = "notes"; renderActiveView(); resetScrollTop(); });
+  tabFlash?.addEventListener("click", () => { viewMode = "flashcards"; flashFlipped = false; renderActiveView(); resetScrollTop(); });
+  tabQuiz?.addEventListener("click", () => { startQuiz(questions, "quiz", t("全部题目", "All Questions"), progress.get("current"), { group: "", customTopic: false }); resetScrollTop(); });
+  tabMistakes?.addEventListener("click", () => { startQuiz(mistakesOf(), "mistakes", t("错题重练", "Mistake Review")); resetScrollTop(); });
+
+  searchInput.addEventListener("input", () => {
+    searchQuery = searchInput.value.trim().toLowerCase();
+    if (viewMode === "notes") renderNotes();
+  });
+
+  function stageStatusOf(stage) {
+    const saved = progress.get("stage:" + stage.id);
+    if (saved && LEARN_STATUS_ORDER.includes(saved)) return saved;
+    return stage.status || "planned";
+  }
+
+  function renderPath() {
+    viewHost.replaceChildren();
+    const stageQuestionsOf = stage => {
+      const stTopics = Array.isArray(stage?.topics) ? stage.topics : [];
+      return stTopics.length ? questions.filter(q => stTopics.includes(q.topic)) : [];
+    };
+    const autoTrack = questions.length >= 6
+      && pathStages.length > 0
+      && pathStages.every(st => stageQuestionsOf(st).length > 0);
+
+    const isDoneStatus = s => s === "verified" || s === "retained";
+    const isStageDone = stage => {
+      if (autoTrack) {
+        const sq = stageQuestionsOf(stage);
+        return sq.length > 0 && sq.every(q => progress.get("grade:" + q.id) === "done");
+      }
+      return isDoneStatus(stageStatusOf(stage));
+    };
+    const unfinished = stage => !isStageDone(stage);
+    const doneStages = pathStages.length - pathStages.filter(unfinished).length;
+    const initialStage = pathStages.find(stage => stage.id === data.path.current)
+      ?? pathStages.find(stage => stage.status === "next")
+      ?? pathStages.find(stage => !isStageDone(stage))
+      ?? pathStages[0];
+    const currentStage = pathStages.slice(pathStages.indexOf(initialStage)).find(unfinished)
+      ?? pathStages.find(unfinished);
+
+    if (currentStage !== previousCurrentStage) {
+      if (previousCurrentStage) openStageDetails.delete(previousCurrentStage.id);
+      if (currentStage) openStageDetails.delete(currentStage.id);
+      previousCurrentStage = currentStage;
+    }
+    const currentIdx = currentStage ? pathStages.indexOf(currentStage) : -1;
+
+    const totalDoneQs = autoTrack ? questions.filter(q => progress.get("grade:" + q.id) === "done").length : 0;
+    const totalPct = autoTrack
+      ? Math.round((totalDoneQs / Math.max(1, questions.length)) * 100)
+      : Math.round((doneStages / Math.max(1, pathStages.length)) * 100);
+
+    const summaryGrid = el("section", undefined, viewHost, "surface-card path-summary-grid");
+    summaryGrid.setAttribute("aria-label", t("当前进度与下一步", "Current stage and next step"));
+
+    const topBar = el("div", undefined, summaryGrid, "path-focus-top");
+    el(
+      "span",
+      currentStage
+        ? t(`当前焦点 · 第 ${currentIdx + 1} / ${pathStages.length} 阶段`, `Current focus · Stage ${currentIdx + 1} of ${pathStages.length}`)
+        : t("全部阶段已完成", "All stages completed"),
+      topBar,
+      "path-focus-kicker",
+    );
+    const progWrap = el("div", undefined, topBar, "path-focus-progress");
+    el(
+      "span",
+      autoTrack
+        ? t(`已掌握 ${totalDoneQs} / ${questions.length} 题`, `${totalDoneQs} / ${questions.length} mastered`)
+        : t(`已验收 ${doneStages} / ${pathStages.length}`, `${doneStages} / ${pathStages.length} verified`),
+      progWrap,
+    );
+    const track = el("div", undefined, progWrap, "progress-track");
+    track.setAttribute("aria-hidden", "true");
+    const fill = el("div", undefined, track, "progress-fill");
+    fill.style.width = `${totalPct}%`;
+
+    const mainRow = el("div", undefined, summaryGrid, "path-focus-main");
+    const focusCopy = el("div", undefined, mainRow, "path-summary-copy");
+    el("h2", currentStage?.title ?? t("全部阶段已完成", "All stages completed"), focusCopy, "path-focus-title");
+    const initialAction = currentStage === initialStage ? data.path.nextAction : undefined;
+    const stageAction = currentStage?.nextAction?.label || currentStage?.nextAction
+      || initialAction || currentStage?.goal || currentStage?.summary;
+    if (stageAction) appendInline(el("p", undefined, focusCopy, "path-focus-goal"), stageAction);
+    if (data.intro && !autoTrack) {
+      const introP = el("p", undefined, focusCopy, "path-focus-intro");
+      appendInline(introP, data.intro);
+      appendCitations(introP, data.introCite);
+    }
+
+    const ctaRow = el("div", undefined, mainRow, "path-summary-actions");
+    const curTopics = Array.isArray(currentStage?.topics) ? currentStage.topics : [];
+    const curQuestions = stageQuestionsOf(currentStage);
+    if (curQuestions.length) {
+      makeBtn(
+        ctaRow,
+        t(`开始练习 (${curQuestions.length})`, `Start practice (${curQuestions.length})`),
+        () => startQuiz(curQuestions, "quiz", currentStage?.title || t("阶段练习", "Stage Practice"), undefined, { customTopic: true }),
+        "btn btn-primary btn-sm",
+      );
+      if (curTopics.length && topicMap.has(curTopics[0])) {
+        makeBtn(ctaRow, t("看精讲", "Read notes"), () => jumpToTopic(curTopics[0]), "btn btn-sm");
+      }
+    } else if (!autoTrack && (currentStage?.checks?.length || currentStage?.resources?.length)) {
+      makeBtn(ctaRow, t("查看本阶段", "Open stage"), () => {
+        const stage = document.getElementById("stage-" + currentStage.id);
+        stage.querySelector("details").open = true;
+        stage.tabIndex = -1;
+        stage.focus({ preventScroll: true });
+        stage.scrollIntoView?.({ behavior: "smooth", block: "start" });
+      }, "btn btn-primary btn-sm");
+    } else if (curTopics.length && topicMap.has(curTopics[0])) {
+      makeBtn(ctaRow, t("看精讲", "Read notes"), () => jumpToTopic(curTopics[0]), "btn btn-primary btn-sm");
+    } else if (items.length) {
+      makeBtn(ctaRow, t("查看知识精讲", "Study notes"), () => { viewMode = "notes"; renderActiveView(); }, "btn btn-sm");
+    }
+
+    const listHead = el("div", undefined, viewHost, "path-list-head");
+    el("h2", t("阶段路线", "Learning stages"), listHead, "path-timeline-title");
+    const stageList = el("ol", undefined, viewHost, "path-stage-list");
+    pathStages.forEach((stage, idx) => {
+      const stageTopics = (stage.topics ?? []).map(id => topicMap.get(id)).filter(Boolean);
+      const stageQs = stageQuestionsOf(stage);
+      const stageDoneQs = autoTrack ? stageQs.filter(q => progress.get("grade:" + q.id) === "done").length : 0;
+      const curStatus = autoTrack
+        ? (stageDoneQs === stageQs.length ? "verified" : stageDoneQs > 0 ? "practiced" : "planned")
+        : stageStatusOf(stage);
+      const isCurrent = stage === currentStage;
+      const isDone = isStageDone(stage);
+      const li = el("li", undefined, stageList, "path-stage" + (isCurrent ? " is-current" : "") + (isDone ? " is-done" : ""));
+      li.id = "stage-" + stage.id;
+      const details = el("details", undefined, li, "surface-card path-stage-panel");
+      details.open = openStageDetails.get(stage.id) ?? isCurrent;
+      details.addEventListener("toggle", () => {
+        if (details.isConnected) openStageDetails.set(stage.id, details.open);
+      });
+      const summary = el("summary", undefined, details, "path-stage-summary");
+      if (isCurrent) summary.setAttribute("aria-current", "step");
+      el("span", String(idx + 1).padStart(2, "0"), summary, "path-step-badge");
+      el("span", stage.title, summary, "path-stage-title");
+      if (autoTrack) {
+        const badgeText = isDone
+          ? t(`已完成 · ${stageQs.length} 题`, `Done · ${stageQs.length}`)
+          : stageDoneQs > 0
+            ? t(`已掌握 ${stageDoneQs} / ${stageQs.length} 题`, `${stageDoneQs} / ${stageQs.length} mastered`)
+            : t(`共 ${stageQs.length} 题`, `${stageQs.length} Qs`);
+        appendLearnStatus(summary, curStatus, badgeText);
+      } else {
+        appendLearnStatus(summary, curStatus);
+      }
+
+      const body = el("div", undefined, details, "path-stage-body");
+      if (stage.goal) {
+        const g = el("p", undefined, body, "path-stage-goal");
+        el("strong", t("目标：", "Goal: "), g);
+        appendInline(g, stage.goal);
+        if (stage.cite?.length) appendCitations(g, stage.cite);
+      } else if (stage.cite?.length) {
+        const citeRow = el("div", undefined, body, "quiz-nav-group");
+        appendCitations(citeRow, stage.cite);
+      }
+      if (stage.summary) renderRichText(body, stage.summary).classList.add("ui-prose");
+
+      if (!autoTrack && Array.isArray(stage.checks) && stage.checks.length) {
+        const ckList = el("ul", undefined, body, "path-checks");
+        for (const ck of stage.checks) {
+          const row = el("li", undefined, ckList);
+          const lbl = el("label", undefined, row);
+          const cb = el("input", undefined, lbl);
+          cb.type = "checkbox";
+          const ckKey = "pathcheck:" + stage.id + ":" + ck.id;
+          cb.checked = progress.get(ckKey) === "yes";
+          row.classList.toggle("is-checked", cb.checked);
+          const txt = el("span", undefined, lbl);
+          appendInline(txt, ck.label);
+          if (ck.note) {
+            const noteEl = el("span", undefined, txt, "path-check-note");
+            appendInline(noteEl, ck.note);
+          }
+          cb.addEventListener("change", () => {
+            save(ckKey, cb.checked ? "yes" : "no");
+            row.classList.toggle("is-checked", cb.checked);
+          });
+          if (ck.cite?.length) appendCitations(row, ck.cite);
+        }
+      }
+
+      if (Array.isArray(stage.resources) && stage.resources.length) {
+        const resList = el("ul", undefined, body, "path-resources");
+        for (const res of stage.resources) {
+          const rli = el("li", undefined, resList);
+          const left = el("span", undefined, rli);
+          if (res.url) resourceLink(left, res.label, res.url);
+          else el("strong", res.label, left);
+          if (res.note) el("span", " · " + res.note, left, "path-resource-meta");
+          if (res.cite?.length) appendCitations(left, res.cite);
+        }
+      }
+
+      const foot = el("div", undefined, body, "path-stage-foot");
+      const footLeft = el("div", undefined, foot, "path-foot-left");
+      if (!autoTrack) {
+        const sel = el("select", undefined, footLeft, "path-status-select");
+        sel.setAttribute("aria-label", t(`更新「${stage.title}」学习状态`, `Update status for ${stage.title}`));
+        for (const optVal of LEARN_STATUS_ORDER) {
+          const opt = el("option", learnStatusText(optVal), sel);
+          opt.value = optVal;
+          if (optVal === (curStatus === "next" ? "planned" : curStatus)) opt.selected = true;
+        }
+        sel.addEventListener("change", () => {
+          save("stage:" + stage.id, sel.value);
+          renderPath();
+          const updated = document.getElementById(li.id).querySelector("details");
+          updated.querySelector(updated.open ? "select" : "summary").focus({ preventScroll: true });
+        });
+      }
+      if (stageTopics.length) {
+        const links = el("div", undefined, footLeft, "path-topic-links");
+        for (const tp of stageTopics) {
+          makeBtn(links, tp.title, () => jumpToTopic(tp.id), "btn btn-sm");
+        }
+      }
+      if (stageQs.length) {
+        makeBtn(
+          foot,
+          t(`练本阶段 (${stageQs.length}) →`, `Practice (${stageQs.length}) →`),
+          () => startQuiz(stageQs, "quiz", stage.title, undefined, { customTopic: true }),
+          "btn btn-soft btn-sm",
+        );
+      }
+    });
+  }
+
+  function renderNotes() {
+    viewHost.replaceChildren();
+    if (returnToPractice) {
+      const backBar = el("div", undefined, viewHost, "return-quiz-bar");
+      const backBtn = makeBtn(backBar, t("← 返回练习", "← Back to practice"), () => {
+        const snap = returnToPractice;
+        returnToPractice = null;
+        viewMode = snap.mode;
+        quizIdx = snap.quizIdx;
+        flashIdx = snap.flashIdx;
+        renderActiveView();
+      }, "btn btn-primary btn-sm");
+      backBtn.setAttribute("aria-label", t("返回刚才的练习位置", "Return to previous practice item"));
+    }
+    if (data.intro && !hasPath && !searchQuery) {
+      const callout = el("div", undefined, viewHost, "intro-callout");
+      renderRichText(callout, data.intro, data.introCite).classList.add("ui-prose");
+    }
+    if (data.graph && !searchQuery) {
+      renderGraph(viewHost, data.graph, jumpToTopic);
+    }
+    if (groups.length > 1) {
+      const label = el("label", t("主题", "Topic group"), viewHost, "notes-filter");
+      const select = el("select", undefined, label);
+      el("option", t("全部", "All"), select).value = "";
+      for (const group of groups) el("option", group, select).value = group;
+      select.value = activeGroup;
+      select.addEventListener("change", () => {
+        activeGroup = select.value;
+        renderNotes();
+        viewHost.querySelector(".notes-filter select").focus({ preventScroll: true });
+      });
+    }
+
+    const visible = items.filter(item => {
+      if (filterPending && isTopicDone(item)) return false;
+      if (activeGroup && item.group !== activeGroup) return false;
+      if (!searchQuery) return true;
+      const hay = [item.title, item.group ?? "", item.body, ...(item.tags ?? [])].join(" ").toLowerCase();
+      return hay.includes(searchQuery);
+    });
+    toc.setItems(visible, filterPending, !searchQuery);
+
+    if (!visible.length) {
+      const empty = el("div", undefined, viewHost, "empty-state");
+      el("p", searchQuery || activeGroup
+        ? t("当前筛选下没有匹配的知识点。", "No concepts match the active filter.")
+        : t("已掌握全部知识点", "All concepts mastered"), empty);
+      makeBtn(empty, t("显示全部知识点", "Show all concepts"), () => {
+        filterPending = false;
+        activeGroup = "";
+        searchQuery = "";
+        searchInput.value = "";
+        renderNotes();
+      }, "btn btn-soft btn-sm");
+      return;
+    }
+
+    const notes = el("div", undefined, viewHost, "surface-card reading-list");
+    visible.forEach(item => {
+      const card = el("article", undefined, notes, "reading-row note-card");
+      card.id = "topic-" + item.id;
+      const head = el("div", undefined, card, "card-head");
+      const titleRow = el("div", undefined, head, "card-title-row");
+      el("h2", item.title, titleRow);
+      if (item.tags?.length || (item.status && (!item.statusText || item.statusText.length <= 12))) {
+        const tags = el("div", undefined, head, "tag-row");
+        if (item.status) appendLearnStatus(tags, item.status, item.statusText && item.statusText.length <= 12 ? item.statusText : undefined);
+        for (const tag of item.tags ?? []) el("span", tag, tags, "tag-pill");
+      }
+
+      renderRichText(card, item.body, item.cite).classList.add("ui-prose");
+
+      const foot = el("div", undefined, card, "card-foot");
+      const checked = isTopicDone(item);
+      const label = el("label", undefined, foot, "mastery-toggle" + (checked ? " is-checked" : ""));
+      const cb = el("input", undefined, label);
+      cb.type = "checkbox";
+      cb.checked = checked;
+      el("span", checked ? t("已掌握", "Mastered") : t("标记已掌握", "Mark mastered"), label);
+      cb.addEventListener("change", () => {
+        save("topic:" + item.id, cb.checked ? "yes" : "no");
+        label.classList.toggle("is-checked", cb.checked);
+        label.lastChild.textContent = cb.checked ? t("已掌握", "Mastered") : t("标记已掌握", "Mark mastered");
+        toc.refresh();
+        if (filterPending && cb.checked) renderNotes();
+      });
+
+      const related = questions.filter(q => q.topic === item.id);
+      if (related.length) {
+        makeBtn(
+          foot,
+          t(`练习 (${related.length})`, `Practice (${related.length})`),
+          () => startQuiz(related, "quiz", item.title, undefined, { customTopic: true }),
+          "btn btn-soft btn-sm",
+        );
+      }
+    });
+  }
+
+  function renderQuiz() {
+    clearAutoAdvance();
+    viewHost.replaceChildren();
+    renderStudySidebarBody();
+    const shell = el("section", undefined, viewHost, "quiz-shell");
+    if (viewMode === "quiz") {
+      // Single minimalist top filter bar (chapters & question matrix live cleanly in the left sidebar)
+      const basePool = quizBasePool.length ? quizBasePool : questions;
+      if (basePool.length >= 4) {
+        const filterStrip = el("div", undefined, shell, "quiz-filter-strip");
+        const leftFilters = el("div", undefined, filterStrip, "quiz-filter-group");
+        const unseenCount = basePool.filter(q => !progress.get("grade:" + q.id)).length;
+        const mcqCount = basePool.filter(q => Array.isArray(q.options) && q.options.length > 0).length;
+        const freeCount = basePool.length - mcqCount;
+        const modes = [
+          ["all", t(`全部 (${basePool.length})`, `All (${basePool.length})`)],
+          ["unseen", t(`未做 (${unseenCount})`, `Unseen (${unseenCount})`)],
+          ...(mcqCount > 0 && freeCount > 0 ? [
+            ["mcq", t(`选择 (${mcqCount})`, `MCQ (${mcqCount})`)],
+            ["free", t(`解答 (${freeCount})`, `Written (${freeCount})`)],
+          ] : []),
+        ];
+        for (const [modeId, label] of modes) {
+          const b = makeBtn(leftFilters, label, () => {
+            startQuiz(basePool, "quiz", quizTitle, undefined, { group: quizGroup, customTopic: quizCustomTopic, filterMode: modeId, sprint: false });
+          }, "quiz-filter-pill");
+          b.setAttribute("aria-pressed", String(!quizSprint && quizFilterMode === modeId));
+        }
+
+        const rightActions = el("div", undefined, filterStrip, "quiz-filter-group");
+        const filteredPool = applyQuizFilter(basePool, quizFilterMode);
+        if (filteredPool.length > 10 || quizSprint) {
+          const sprintBtn = makeBtn(
+            rightActions,
+            quizSprint ? t("退出快刷", "Exit sprint") : t("随机 10 题", "Sprint 10"),
+            () => {
+              startQuiz(basePool, "quiz", quizTitle, undefined, {
+                group: quizGroup,
+                customTopic: quizCustomTopic,
+                filterMode: quizFilterMode,
+                sprint: !quizSprint,
+              });
+            },
+            "quiz-filter-pill" + (quizSprint ? " is-sprint" : ""),
+          );
+          sprintBtn.setAttribute("aria-pressed", String(quizSprint));
+        }
+        const autoBtn = el("button", undefined, rightActions, "quiz-filter-pill is-toggle");
+        autoBtn.type = "button";
+        autoBtn.setAttribute("aria-pressed", String(autoAdvance));
+        el("span", undefined, autoBtn, "quiz-toggle-dot");
+        el("span", t("自动切题", "Auto-next"), autoBtn);
+        autoBtn.addEventListener("click", () => {
+          autoAdvance = !autoAdvance;
+          save("pref:autoNext", autoAdvance ? "yes" : "no");
+          autoBtn.setAttribute("aria-pressed", String(autoAdvance));
+        });
+      }
+    }
+    if (!quizQueue.length) {
+      const empty = el("div", undefined, shell, "empty-state");
+      el("p", viewMode === "mistakes"
+        ? t("当前没有待重练的错题，继续保持！", "No mistakes left to retry — nice work!")
+        : quizFilterMode !== "all"
+          ? t("当前筛选下没有题目。", "No questions match this filter.")
+          : t("当前没有可练习的题目。", "No practice questions available."), empty);
+      if (viewMode === "quiz" && quizFilterMode !== "all") {
+        makeBtn(empty, t("显示全部", "Show all"), () => {
+          startQuiz(quizBasePool.length ? quizBasePool : questions, "quiz", quizTitle, undefined, { group: quizGroup, customTopic: quizCustomTopic, filterMode: "all" });
+        }, "btn btn-soft btn-sm");
+      } else {
+        makeBtn(empty, t("查看精讲", "Back to notes"), () => { viewMode = "notes"; renderActiveView(); }, "btn btn-soft btn-sm");
+      }
+      return;
+    }
+
+    if (quizFinished) {
+      const card = el("div", undefined, shell, "quiz-card");
+      el("h2", quizSprint ? t("10 题快刷完成", "10-Question Sprint Complete") : t("本轮练习完成", "Practice Round Complete"), card);
+      let doneCount = 0;
+      let retryCount = 0;
+      for (const q of quizQueue) {
+        const res = quizSessionResults.get(q.id) ?? progress.get("grade:" + q.id);
+        if (res === "done") doneCount++;
+        else if (res === "retry") retryCount++;
+      }
+      const grid = el("div", undefined, card, "summary-grid");
+      const s1 = el("div", undefined, grid, "summary-stat");
+      el("strong", String(quizQueue.length), s1);
+      el("small", t("总题数", "Total"), s1);
+      const s2 = el("div", undefined, grid, "summary-stat");
+      el("strong", String(doneCount), s2);
+      el("small", t("已掌握", "Mastered"), s2);
+      const s3 = el("div", undefined, grid, "summary-stat");
+      el("strong", String(retryCount), s3);
+      el("small", t("待重练", "To retry"), s3);
+
+      const nav = el("div", undefined, card, "quiz-nav");
+      const left = el("div", undefined, nav, "quiz-nav-group");
+      const curMistakes = mistakesOf();
+      if (curMistakes.length) {
+        makeBtn(left, t(`练错题 (${curMistakes.length})`, `Retry mistakes (${curMistakes.length})`), () => startQuiz(curMistakes, "mistakes", t("错题重练", "Mistake Review")), "btn btn-primary");
+      }
+      if (quizSprint) {
+        makeBtn(left, t("再抽 10 题", "New 10-Q sprint"), () => startQuiz(quizBasePool.length ? quizBasePool : questions, "quiz", quizTitle, undefined, { group: quizGroup, customTopic: quizCustomTopic, filterMode: quizFilterMode, sprint: true }), "btn");
+      } else {
+        makeBtn(left, t("再练一轮", "Practice again"), () => startQuiz(quizBasePool.length ? quizBasePool : quizQueue, viewMode, quizTitle, undefined, { group: quizGroup, customTopic: quizCustomTopic, filterMode: quizFilterMode }), "btn");
+      }
+      makeBtn(nav, t("看精讲", "Back to notes"), () => { viewMode = "notes"; renderActiveView(); }, "btn btn-soft");
+      return;
+    }
+
+    const q = quizQueue[quizIdx];
+    save("current", q.id);
+    const topicObj = topicMap.get(q.topic);
+    const kindText = q.options ? t("选择", "MCQ") : t("解答", "Written");
+
+    const card = el("div", undefined, shell, "quiz-card");
+    const cardHead = el("div", undefined, card, "quiz-card-head quiz-top");
+    if (topicObj) {
+      const chipLabel = topicObj.group
+        ? `${topicObj.group} · ${topicObj.title}`
+        : topicObj.title;
+      const chip = makeBtn(cardHead, chipLabel, () => jumpToTopic(topicObj.id), "quiz-topic-chip");
+      chip.setAttribute("aria-label", t("跳转到知识点 ", "Jump to concept ") + topicObj.title);
+    } else {
+      el("span", quizTitle, cardHead, "quiz-title-meta");
+    }
+    const kindPill = el("span", "", cardHead, "quiz-kind-pill quiz-title-meta");
+
+    function refreshQuizHeader() {
+      const g = progress.get("grade:" + q.id);
+      const pos = `${quizIdx + 1} / ${quizQueue.length}`;
+      kindPill.textContent = g === "done"
+        ? t(`${pos} · ${kindText} · 已掌握`, `${pos} · ${kindText} · Mastered`)
+        : g === "retry"
+          ? t(`${pos} · ${kindText} · 待重练`, `${pos} · ${kindText} · Retry`)
+          : `${pos} · ${kindText}`;
+      kindPill.className = "quiz-kind-pill quiz-title-meta" + (g === "done" ? " is-done" : g === "retry" ? " is-retry" : "");
+      renderStudySidebarBody();
+    }
+    refreshQuizHeader();
+
+    const promptWrap = el("div", undefined, card, "quiz-prompt");
+    renderRichText(promptWrap, q.prompt).classList.add("ui-prose");
+
+    if (q.formula) {
+      const formulaBox = el("div", undefined, card, "formula-box");
+      formulaBox.setAttribute("aria-label", t("公式", "Formula"));
+      appendMathText(formulaBox, q.formula);
+    }
+
+    if (q.hint) {
+      const hintBox = el("details", undefined, card, "hint-box");
+      el("summary", t("思路提示", "Hint"), hintBox);
+      const hintBody = el("div", undefined, hintBox, "hint-body");
+      renderRichText(hintBody, q.hint).classList.add("ui-prose");
+    }
+
+    const feedbackBox = el("div", undefined, card, "quiz-feedback");
+    feedbackBox.hidden = true;
+    feedbackBox.setAttribute("aria-live", "polite");
+
+    let answered = false;
+    const optionButtons = [];
+    const writtenSteps = !q.options ? splitNumberedSteps(q.explanation) : [];
+    let revealedSteps = 0;
+
+    function scheduleAutoNext() {
+      if (!autoAdvance) return;
+      clearAutoAdvance();
+      autoAdvanceTimer = setTimeout(() => {
+        autoAdvanceTimer = null;
+        if (quizIdx < quizQueue.length - 1) quizIdx++;
+        else quizFinished = true;
+        renderQuiz();
+      }, 520);
+    }
+
+    function showFeedback(result, chosenIndex, stepLimit = null) {
+      feedbackBox.hidden = false;
+      feedbackBox.replaceChildren();
+      feedbackBox.className = "quiz-feedback" + (result === "done" ? " is-ok" : result === "retry" ? " is-retry" : "");
+      if (result) {
+        save("grade:" + q.id, result);
+        quizSessionResults.set(q.id, result);
+        syncTabs();
+        refreshQuizHeader();
+        const banner = el("div", undefined, feedbackBox, "feedback-banner");
+        const statusWrap = el("span", undefined, banner, "quiz-nav-group");
+        statusWrap.style.alignItems = "center";
+        statusWrap.style.gap = "6px";
+        statusWrap.append(makeSvgIcon(result === "done" ? "check" : "x"));
+        el("span", result === "done" ? t("已掌握", "Mastered") : t("已记入错题", "Saved to mistakes"), statusWrap);
+      }
+      if (q.options) {
+        answered = true;
+        optionButtons.forEach((b, idx) => {
+          b.disabled = true;
+          if (idx === q.correct) b.classList.add("is-correct");
+          else if (idx === chosenIndex && idx !== q.correct) b.classList.add("is-wrong");
+        });
+      }
+      const partialSteps = !q.options && stepLimit && stepLimit < writtenSteps.length;
+      const bodyText = partialSteps ? writtenSteps.slice(0, stepLimit).join("\n") : q.explanation;
+      renderRichText(feedbackBox, bodyText, partialSteps ? undefined : q.cite).classList.add("reading-prose");
+
+      if (partialSteps) {
+        const stepBar = el("div", undefined, feedbackBox, "quiz-step-bar");
+        const nextStepBtn = makeBtn(
+          stepBar,
+          t(`下一步 (${stepLimit + 1}/${writtenSteps.length})`, `Next step (${stepLimit + 1}/${writtenSteps.length})`),
+          () => {
+            revealedSteps = stepLimit + 1;
+            showFeedback(null, undefined, revealedSteps);
+          },
+          "btn btn-primary btn-sm quiz-next-step-btn",
+        );
+        nextStepBtn.setAttribute("data-step-next", "1");
+        makeBtn(
+          stepBar,
+          t("展开全部", "Show all steps"),
+          () => {
+            revealedSteps = writtenSteps.length;
+            showFeedback(null);
+          },
+          "btn btn-soft btn-sm",
+        );
+        return;
+      }
+
+      if (!q.options && !result) {
+        const rateRow = el("div", undefined, feedbackBox, "quiz-rate-row");
+        const retryBtn = makeBtn(rateRow, t("记错题", "Needs review"), () => {
+          showFeedback("retry");
+          scheduleAutoNext();
+        }, "btn btn-warn quiz-rate-retry");
+        retryBtn.setAttribute("aria-keyshortcuts", "1");
+        const doneBtn = makeBtn(rateRow, t("已掌握", "Mastered"), () => {
+          showFeedback("done");
+          scheduleAutoNext();
+        }, "btn btn-ok quiz-rate-done");
+        doneBtn.setAttribute("aria-keyshortcuts", "2");
+      } else if (q.options && result === "done") {
+        scheduleAutoNext();
+      }
+    }
+
+    if (q.options) {
+      const list = el("div", undefined, card, "option-list");
+      q.options.forEach((opt, idx) => {
+        const b = el("button", undefined, list, "option-btn");
+        b.type = "button";
+        if (idx < 9) b.setAttribute("aria-keyshortcuts", String(idx + 1));
+        el("span", String.fromCharCode(65 + idx), b, "option-letter");
+        const optCopy = el("span", undefined, b);
+        appendInline(optCopy, opt);
+        b.addEventListener("click", () => {
+          if (answered) return;
+          showFeedback(idx === q.correct ? "done" : "retry", idx);
+        });
+        optionButtons.push(b);
+      });
+    } else {
+      const revealRow = el("div", undefined, card, "quiz-reveal-row");
+      if (writtenSteps.length >= 2) {
+        const stepBtn = makeBtn(revealRow, t(`逐步看 (${writtenSteps.length} 步)`, `Step by step (${writtenSteps.length})`), () => {
+          revealRow.hidden = true;
+          revealedSteps = 1;
+          showFeedback(null, undefined, 1);
+        }, "btn btn-primary quiz-step-start-btn");
+        stepBtn.setAttribute("data-step-start", "1");
+        makeBtn(revealRow, t("看解析", "Reveal answer"), () => {
+          revealRow.hidden = true;
+          revealedSteps = writtenSteps.length;
+          showFeedback(null);
+        }, "btn btn-soft quiz-reveal-all-btn");
+      } else {
+        makeBtn(revealRow, t("看解析", "Reveal answer"), () => {
+          revealRow.hidden = true;
+          showFeedback(null);
+        }, "btn btn-primary quiz-reveal-all-btn");
+      }
+    }
+
+    const nav = el("div", undefined, card, "quiz-nav");
+    const navBtns = el("div", undefined, nav, "quiz-nav-group");
+    const prevBtn = makeBtn(navBtns, t("← 上一题", "← Previous"), () => { quizIdx--; renderQuiz(); });
+    prevBtn.disabled = quizIdx === 0;
+    prevBtn.setAttribute("aria-keyshortcuts", "ArrowLeft");
+    const isLast = quizIdx === quizQueue.length - 1;
+    const nextBtn = makeBtn(
+      navBtns,
+      isLast ? t("完成 →", "Finish →") : t("下一题 →", "Next →"),
+      () => { if (isLast) quizFinished = true; else quizIdx++; renderQuiz(); },
+      "btn btn-primary",
+    );
+    nextBtn.setAttribute("aria-keyshortcuts", "ArrowRight");
+    if (topicObj) {
+      makeBtn(nav, t("看知识点", "Review concept"), () => jumpToTopic(topicObj.id), "btn btn-soft btn-sm");
+    }
+  }
+
+  function renderFlashcards() {
+    viewHost.replaceChildren();
+    renderStudySidebarBody();
+    const stage = el("section", undefined, viewHost, "flashcard-stage");
+    const scopedFlashcards = flashGroup
+      ? flashcards.filter(fc => groupOfTopic(fc.topic) === flashGroup)
+      : flashcards;
+    const pendingList = scopedFlashcards.filter(fc => progress.get("fc:" + fc.id) !== "done");
+    const activeList = flashFilterPending ? pendingList : scopedFlashcards;
+
+    const top = el("div", undefined, stage, "quiz-filter-strip");
+    const filterGroup = el("div", undefined, top, "quiz-filter-group");
+    const bAll = makeBtn(filterGroup, t(`全部 (${scopedFlashcards.length})`, `All (${scopedFlashcards.length})`), () => { flashFilterPending = false; flashIdx = 0; flashFlipped = false; renderFlashcards(); }, "quiz-filter-pill");
+    const bPend = makeBtn(filterGroup, t(`待复习 (${pendingList.length})`, `To review (${pendingList.length})`), () => { flashFilterPending = true; flashIdx = 0; flashFlipped = false; renderFlashcards(); }, "quiz-filter-pill");
+    bAll.setAttribute("aria-pressed", String(!flashFilterPending));
+    bPend.setAttribute("aria-pressed", String(flashFilterPending));
+    el("span", activeList.length ? `${flashIdx + 1} / ${activeList.length}` : "0 / 0", top, "quiz-title-meta");
+
+    if (!activeList.length) {
+      const empty = el("div", undefined, stage, "empty-state");
+      el("p", t("全部闪卡已记住！", "All flashcards known!"), empty);
+      makeBtn(empty, t("查看全部", "Show all"), () => { flashFilterPending = false; flashIdx = 0; renderFlashcards(); }, "btn btn-soft btn-sm");
+      return;
+    }
+
+    if (flashIdx >= activeList.length) flashIdx = 0;
+    const fc = activeList[flashIdx];
+    const topicObj = topicMap.get(fc.topic);
+
+    const box = el("div", undefined, stage, "flashcard-box" + (flashFlipped ? " is-flipped" : ""));
+    box.tabIndex = 0;
+    box.setAttribute("role", "button");
+    box.setAttribute("aria-label", flashFlipped ? t("点击翻回问题", "Click to show question") : t("点击查看答案", "Click to reveal answer"));
+
+    const sideHead = el("div", undefined, box, "flashcard-side-label");
+    el("span", flashFlipped ? t("答案", "Answer") : t("问题", "Question"), sideHead);
+    if (topicObj?.group) el("span", topicObj.group, sideHead);
+
+    const content = el("div", undefined, box, "flashcard-content");
+    if (flashFlipped) renderRichText(content, fc.back, fc.cite).classList.add("ui-prose");
+    else renderRichText(content, fc.front).classList.add("ui-prose");
+
+    el("div", flashFlipped ? t("点击翻回问题", "Tap to flip back") : t("点击翻看答案", "Tap to flip"), box, "flashcard-hint");
+
+    box.addEventListener("click", event => {
+      if (event.target.closest?.("button")) return;
+      flashFlipped = !flashFlipped;
+      renderFlashcards();
+    });
+
+    const nav = el("div", undefined, stage, "quiz-nav");
+    const left = el("div", undefined, nav, "quiz-nav-group");
+    const prev = makeBtn(left, t("← 上一张", "← Prev"), () => { flashIdx = Math.max(0, flashIdx - 1); flashFlipped = false; renderFlashcards(); });
+    prev.disabled = flashIdx === 0;
+    const next = makeBtn(left, t("下一张 →", "Next →"), () => { flashIdx = Math.min(activeList.length - 1, flashIdx + 1); flashFlipped = false; renderFlashcards(); });
+    next.disabled = flashIdx >= activeList.length - 1;
+
+    const right = el("div", undefined, nav, "quiz-nav-group");
+    makeBtn(right, t("再看", "Again"), () => {
+      save("fc:" + fc.id, "retry");
+      flashIdx = (flashIdx + 1) % activeList.length;
+      flashFlipped = false;
+      renderFlashcards();
+    }, "btn btn-warn");
+    makeBtn(right, t("记住", "Known"), () => {
+      save("fc:" + fc.id, "done");
+      flashFlipped = false;
+      if (!flashFilterPending) flashIdx = Math.min(activeList.length - 1, flashIdx + 1);
+      renderFlashcards();
+    }, "btn btn-ok");
+    if (topicObj) {
+      makeBtn(right, t("看精讲", "Concept"), () => jumpToTopic(topicObj.id), "btn btn-soft btn-sm");
+    }
+  }
+
+  function renderActiveView() {
+    syncTabs();
+    applyStudySidebar();
+    searchWrap.hidden = !(viewMode === "notes" && items.length >= 2);
+    syncTopbarVisibility();
+    if (viewMode === "path") { renderStudySidebarBody(); renderPath(); }
+    else if (viewMode === "notes") { renderStudySidebarBody(); renderNotes(); }
+    else if (viewMode === "flashcards") renderFlashcards();
+    else renderQuiz();
+  }
+
+  // Keyboard shortcuts for quiz & flashcards
+  window.addEventListener("keydown", event => {
+    if (dialog.open) return;
+    const tag = document.activeElement?.tagName;
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+
+    if ((viewMode === "quiz" || viewMode === "mistakes") && !quizFinished && quizQueue.length) {
+      if (event.key === "ArrowLeft" && quizIdx > 0) { quizIdx--; renderQuiz(); return; }
+      if (event.key === "ArrowRight") {
+        if (quizIdx < quizQueue.length - 1) quizIdx++;
+        else quizFinished = true;
+        renderQuiz();
+        return;
+      }
+      if (event.key === " " && !document.activeElement?.closest?.("button")) {
+        const nextStep = viewHost.querySelector("[data-step-next]");
+        const startStep = viewHost.querySelector("[data-step-start]");
+        const revealAll = viewHost.querySelector(".quiz-reveal-all-btn");
+        if (nextStep && !nextStep.hidden) { event.preventDefault(); nextStep.click(); return; }
+        if (startStep && !startStep.closest("[hidden]")) { event.preventDefault(); startStep.click(); return; }
+        if (revealAll && !revealAll.closest("[hidden]")) { event.preventDefault(); revealAll.click(); return; }
+      }
+      const num = Number(event.key);
+      if (num >= 1 && num <= 9) {
+        const btns = viewHost.querySelectorAll(".option-btn");
+        if (btns.length) {
+          if (btns[num - 1] && !btns[num - 1].disabled) btns[num - 1].click();
+        } else if (num === 1) {
+          viewHost.querySelector(".quiz-rate-retry")?.click();
+        } else if (num === 2) {
+          viewHost.querySelector(".quiz-rate-done")?.click();
+        }
+      }
+    } else if (viewMode === "flashcards") {
+      if (event.key === " " && !document.activeElement?.closest?.("button")) {
+        event.preventDefault();
+        flashFlipped = !flashFlipped;
+        renderFlashcards();
+      } else if (event.key === "1") {
+        viewHost.querySelector(".btn-warn")?.click();
+      } else if (event.key === "2") {
+        viewHost.querySelector(".btn-ok")?.click();
+      }
+    }
+  });
+
+  if (viewMode === "quiz") {
+    startQuiz(questions, "quiz", t("全部题目", "All Questions"), progress.get("current"), { group: "", customTopic: false });
+  } else {
+    renderActiveView();
+  }
+}
+
+// 2. COMPARISON MODE
+function renderComparison() {
+  if (data.intro) {
+    const callout = el("div", undefined, root, "intro-callout");
+    renderRichText(callout, data.intro, data.introCite).classList.add("ui-prose");
+  }
+  if (data.graph) renderGraph(root, data.graph);
+
+  const filterBar = el("div", undefined, root, "filter-bar");
+  const tableShell = el("div", undefined, root, "table-shell");
+  const table = el("table", undefined, tableShell, "cmp-table");
+  const headRow = el("tr", undefined, el("thead", undefined, table));
+  for (const col of [t("比较维度", "Criterion"), ...data.options]) {
+    const th = el("th", col, headRow);
+    th.scope = "col";
+  }
+  const tbody = el("tbody", undefined, table);
+  const empty = el("div", undefined, root, "empty-state");
+  el("p", t("当前筛选下没有可展示的维度。", "No criteria match the active filters."), empty);
+  empty.hidden = true;
+
+  const rows = [];
+  const groupHeaders = [];
+  let diffOnly = progress.get("diff") === "yes";
+
+  function syncFilter() {
+    let anyVisible = false;
+    for (const r of rows) {
+      const show = r.enabled && (!diffOnly || r.different);
+      r.tr.hidden = !show;
+      if (show) anyVisible = true;
+    }
+    for (const gh of groupHeaders) {
+      gh.tr.hidden = !gh.rows.some(r => !r.tr.hidden);
+    }
+    tableShell.hidden = !anyVisible;
+    empty.hidden = anyVisible;
+  }
+
+  const diffChip = el("label", undefined, filterBar, "filter-chip" + (diffOnly ? " is-active" : ""));
+  const diffCb = el("input", undefined, diffChip);
+  diffCb.type = "checkbox";
+  diffCb.checked = diffOnly;
+  el("span", t("只看差异", "Differences only"), diffChip);
+  diffCb.addEventListener("change", () => {
+    diffOnly = diffCb.checked;
+    save("diff", diffOnly ? "yes" : "no");
+    diffChip.classList.toggle("is-active", diffOnly);
+    syncFilter();
+  });
+
+  let lastGroup = "";
+  let currentGroupHeader = null;
+  for (const item of data.items) {
+    const g = item.group || "";
+    if (g && g !== lastGroup) {
+      const gtr = el("tr", undefined, tbody, "cmp-group-row");
+      const gth = el("th", g, gtr);
+      gth.colSpan = data.options.length + 1;
+      gth.scope = "colgroup";
+      currentGroupHeader = { tr: gtr, rows: [] };
+      groupHeaders.push(currentGroupHeader);
+      lastGroup = g;
+    } else if (!g) {
+      currentGroupHeader = null;
+      lastGroup = "";
+    }
+
+    const key = "criterion:" + item.id;
+    let enabled = progress.has(key) ? progress.get(key) === "yes" : true;
+    const chip = el("label", undefined, filterBar, "filter-chip" + (enabled ? " is-active" : ""));
+    const cb = el("input", undefined, chip);
+    cb.type = "checkbox";
+    cb.checked = enabled;
+    el("span", item.title, chip);
+
+    const tr = el("tr", undefined, tbody);
+    const different = new Set(item.values).size > 1;
+    if (different) tr.classList.add("is-diff");
+    const th = el("th", item.title, tr);
+    th.scope = "row";
+    appendCitations(th, item.cite);
+    for (const val of item.values) {
+      const td = el("td", undefined, tr);
+      if (val === null) el("span", t("未讨论", "Not discussed"), td, "cell-null");
+      else appendInline(td, val);
+    }
+
+    const rowState = { tr, enabled, different };
+    rows.push(rowState);
+    if (currentGroupHeader) currentGroupHeader.rows.push(rowState);
+    cb.addEventListener("change", () => {
+      rowState.enabled = cb.checked;
+      save(key, cb.checked ? "yes" : "no");
+      chip.classList.toggle("is-active", cb.checked);
+      syncFilter();
+    });
+  }
+  syncFilter();
+}
+
+// 4. PROCEDURE MODE
+function renderProcedure() {
+  const items = data.items ?? [];
+  const groups = collectGroups(items);
+  let filterPending = false;
+  let activeGroup = "";
+  let searchQuery = "";
+  if (items.length >= 2) searchWrap.hidden = false;
+
+  const isStepDone = item => progress.get("step:" + item.id) === "yes";
+  const toc = buildToc({
+    items,
+    doneKey: isStepDone,
+    filterLabels: {
+      progressTitle: t("执行进度", "Progress"),
+      pending: t("仅未完成", "Only remaining steps"),
+    },
+    onSelect: id => {
+      toc.setActive(id);
+      if (id === "__graph__") pulseCard(document.getElementById("section-graph"));
+      else {
+        const target = items.find(it => it.id === id);
+        if (activeGroup && target?.group !== activeGroup) { activeGroup = ""; draw(); }
+        pulseCard(document.getElementById("step-" + id));
+      }
+    },
+    onFilterChange: p => { filterPending = p; draw(); },
+  });
+
+  const host = el("div", undefined, root, "card-stack");
+  searchInput.addEventListener("input", () => { searchQuery = searchInput.value.trim().toLowerCase(); draw(); });
+
+  function draw() {
+    host.replaceChildren();
+    if (data.intro && !searchQuery) {
+      const callout = el("div", undefined, host, "intro-callout");
+      renderRichText(callout, data.intro, data.introCite).classList.add("ui-prose");
+    }
+    if (data.graph && !searchQuery) {
+      renderGraph(host, data.graph, id => {
+        const target = items.find(it => it.id === id);
+        if (activeGroup && target?.group !== activeGroup) { activeGroup = ""; draw(); }
+        pulseCard(document.getElementById("step-" + id));
+      });
+    }
+    renderGroupFilterBar(
+      host,
+      groups,
+      g => items.filter(it => it.group === g).length,
+      items.length,
+      activeGroup,
+      g => { activeGroup = g; draw(); },
+    );
+    const visible = items.filter(item => {
+      if (filterPending && isStepDone(item)) return false;
+      if (activeGroup && item.group !== activeGroup) return false;
+      if (!searchQuery) return true;
+      return [item.title, item.group ?? "", item.body, item.expected].join(" ").toLowerCase().includes(searchQuery);
+    });
+    toc.setItems(visible, filterPending, !searchQuery);
+    if (!visible.length) {
+      const empty = el("div", undefined, host, "empty-state");
+      el("p", activeGroup || searchQuery
+        ? t("当前筛选下没有匹配的步骤。", "No steps match the active filter.")
+        : t("所有步骤均已完成！", "All steps completed!"), empty);
+      return;
+    }
+    visible.forEach(item => {
+      const realIndex = items.indexOf(item);
+      const card = el("article", undefined, host, "surface-card content-card");
+      card.id = "step-" + item.id;
+      const head = el("div", undefined, card, "card-head");
+      const titleRow = el("div", undefined, head, "card-title-row");
+      el("span", String(realIndex + 1).padStart(2, "0"), titleRow, "card-num");
+      el("h2", item.title, titleRow);
+      if (item.status || item.statusText || item.group || item.tags?.length) {
+        const tags = el("div", undefined, head, "tag-row");
+        if (item.status || item.statusText) appendLearnStatus(tags, item.status, item.statusText);
+        if (item.group) el("span", item.group, tags, "group-pill");
+        for (const tag of item.tags ?? []) el("span", tag, tags, "tag-pill");
+      }
+
+      renderRichText(card, item.body, item.cite).classList.add("ui-prose");
+
+      const expected = el("div", undefined, card, "expected-box");
+      el("strong", t("预期观察：", "Expected: "), expected);
+      appendInline(expected, item.expected);
+
+      if (item.branch) {
+        const target = items.find(other => other.id === item.branch.to);
+        if (target) {
+          const link = el("a", `${item.branch.when} → ${target.title}`, card, "branch-link");
+          link.href = "#step-" + target.id;
+          link.addEventListener("click", event => {
+            event.preventDefault();
+            pulseCard(document.getElementById("step-" + target.id));
+          });
+        }
+      }
+
+      const foot = el("div", undefined, card, "card-foot");
+      const done = isStepDone(item);
+      const lbl = el("label", undefined, foot, "mastery-toggle" + (done ? " is-checked" : ""));
+      const cb = el("input", undefined, lbl);
+      cb.type = "checkbox";
+      cb.checked = done;
+      el("span", done ? t("我已完成", "Completed") : t("标记完成", "Mark done"), lbl);
+      cb.addEventListener("change", () => {
+        save("step:" + item.id, cb.checked ? "yes" : "no");
+        lbl.classList.toggle("is-checked", cb.checked);
+        lbl.lastChild.textContent = cb.checked ? t("我已完成", "Completed") : t("标记完成", "Mark done");
+        toc.refresh();
+        if (filterPending && cb.checked) draw();
+      });
+    });
+  }
+  draw();
+}
+
+const renderers = {
+  study: renderStudy,
+  comparison: renderComparison,
+  procedure: renderProcedure,
+};
+renderers[data.kind]?.();
+</script>
+</body>
+</html>

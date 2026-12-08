@@ -1,0 +1,198 @@
+.agent-run-progress {
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--accent, #0f766e) 24%, var(--border, #e2e8f0));
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--accent-soft, #f0fdfa) 62%, var(--surface-solid, #ffffff));
+  font-size: 12px;
+  color: var(--text, #0f172a);
+}
+
+.agent-run-progress.is-compact {
+  padding: 9px 10px;
+  gap: 7px;
+}
+
+.agent-run-progress-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.agent-run-progress-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--accent, #0f766e);
+}
+
+.agent-run-progress-title > svg {
+  flex: none;
+}
+
+.agent-run-progress-title > strong {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text, #0f172a);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.agent-run-progress-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
+.agent-run-cancel-btn {
+  padding: 2px 8px;
+  min-height: 22px;
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: 6px;
+  background: var(--surface-solid, #ffffff);
+  color: var(--muted, #64748b);
+  font-size: 11px;
+  font-weight: 520;
+  cursor: pointer;
+}
+
+.agent-run-cancel-btn:hover:not(:disabled) {
+  border-color: var(--danger, #dc2626);
+  color: var(--danger, #dc2626);
+}
+
+.agent-run-cancel-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.agent-run-progress-elapsed {
+  flex: none;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  font-weight: 550;
+  color: var(--muted, #64748b);
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface-solid, #ffffff) 80%, transparent);
+  border: 1px solid color-mix(in srgb, var(--border, #e2e8f0) 80%, transparent);
+}
+
+.agent-run-progress-steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.agent-run-step {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.agent-run-step-bar {
+  height: 3px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--border-strong, #cbd5e1) 70%, transparent);
+  transition: background-color 0.2s ease;
+}
+
+.agent-run-step.is-done .agent-run-step-bar {
+  background: var(--accent, #0f766e);
+}
+
+.agent-run-step.is-active .agent-run-step-bar {
+  background: linear-gradient(
+    90deg,
+    var(--accent, #0f766e) 0%,
+    color-mix(in srgb, var(--accent, #0f766e) 45%, #ffffff) 50%,
+    var(--accent, #0f766e) 100%
+  );
+  background-size: 200% 100%;
+  animation: agent-run-shimmer 1.6s linear infinite;
+}
+
+@keyframes agent-run-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.agent-run-step-label {
+  font-size: 10.5px;
+  line-height: 1.2;
+  color: var(--muted, #64748b);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.agent-run-step.is-active .agent-run-step-label {
+  color: var(--accent, #0f766e);
+  font-weight: 600;
+}
+
+.agent-run-step.is-done .agent-run-step-label {
+  color: var(--text, #0f172a);
+}
+
+.agent-run-progress-meta,
+.agent-run-progress-output {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--muted, #64748b);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.agent-run-progress-output {
+  color: var(--text, #0f172a);
+  font-weight: 500;
+}
+
+.agent-run-progress-preview {
+  display: grid;
+  gap: 5px;
+}
+
+.agent-run-preview-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  justify-self: start;
+  padding: 2px 4px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--muted, #64748b);
+  font-size: 11px;
+  font-weight: 520;
+  cursor: pointer;
+}
+
+.agent-run-preview-toggle:hover {
+  color: var(--text, #0f172a);
+  background: color-mix(in srgb, var(--surface-solid, #ffffff) 70%, transparent);
+}
+
+.agent-run-preview-body {
+  margin: 0;
+  max-height: 108px;
+  overflow: auto;
+  padding: 7px 9px;
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: 7px;
+  background: var(--surface-solid, #ffffff);
+  color: var(--muted, #475569);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
